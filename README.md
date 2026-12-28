@@ -6,6 +6,13 @@ Start with one song, a mood, or a playlist you already love. Sonique suggests tr
 
 Sonique runs inside Spotify Desktop with [Spicetify](https://spicetify.app/docs/getting-started/). The extension includes a small local AI classifier and needs no API key or external service.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/builder-light.png">
+  <img src="docs/screenshots/builder-dark.png" alt="Sonique suggests six songs for a late night drive, grouped by category, with five selected for the After Hours playlist.">
+</picture>
+
+*Both screenshots use a sample library. Sonique follows your Spicetify theme.*
+
 ## Install on macOS
 
 With Spotify Desktop and Spicetify already set up, open Terminal and run
@@ -45,6 +52,11 @@ Separate matching rules check the available Spotify metadata and Liked Songs fil
 ## Playlist history
 
 Right-click a playlist and choose **Sonique · playlist history**. Opening a playlist in History starts tracking it. Sonique also saves versions when it creates or updates a playlist. History begins with the first snapshot. Older edits cannot be recovered retroactively.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/history-light.png">
+  <img src="docs/screenshots/history-dark.png" alt="Sonique compares two versions of After Hours and lists the songs added, removed and moved.">
+</picture>
 
 - **Auto snapshots** checks tracked playlists every two minutes while Spotify is running. Intermediate edits between checks can be missed. Turn this off per playlist to pause background tracking.
 - **Save current version** records a checkpoint with your message, even when the songs haven't changed.
