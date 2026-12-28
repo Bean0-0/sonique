@@ -1,105 +1,4 @@
 (() => {
-  // src/ui.css
-  var ui_default = '/* Inherit the client font and live theme tokens across the shadow boundary. */\n:host {\n  font-family: inherit;\n}\n* {\n  box-sizing: border-box;\n}\ndialog {\n  --surface: var(--spice-main, var(--background-base, #121212));\n  --text: var(--spice-text, var(--text-base, #fff));\n  --sub: var(--spice-subtext, var(--text-subdued, #b3b3b3));\n  --accent: var(--spice-button, var(--essential-bright-accent, #1ed760));\n  --shadow: var(--spice-shadow, #000);\n  --panel: var(\n    --spice-main-elevated,\n    var(--background-elevated-base, var(--spice-card, var(--surface)))\n  );\n  --hover: var(\n    --spice-highlight-elevated,\n    var(--background-elevated-highlight, var(--panel))\n  );\n  --line: color-mix(in srgb, var(--text) 12%, transparent);\n  --chip: color-mix(in srgb, var(--text) 9%, transparent);\n  --radius: var(--encore-corner-radius-base, 4px);\n  --round: var(--encore-border-radius-rounded, 9999px);\n  width: min(940px, 96vw);\n  height: min(720px, 94vh);\n  max-width: none;\n  max-height: none;\n  padding: 0;\n  border: 0;\n  border-radius: var(--encore-corner-radius-larger-2, 8px);\n  background: var(--surface);\n  color: var(--text);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--shadow) 45%, transparent);\n  overflow: hidden;\n  font-family: inherit;\n  font-size: 0.875rem;\n  line-height: 1.4;\n  text-align: start;\n  -webkit-app-region: no-drag;\n}\ndialog[open] {\n  display: flex;\n  flex-direction: column;\n}\ndialog::backdrop {\n  background: rgba(var(--spice-rgb-shadow, 0, 0, 0), 0.7);\n}\nheader,\nfooter,\n.row,\nnav,\n.title,\n.tabs,\n.fill {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\nheader,\nfooter {\n  flex-shrink: 0;\n  padding: 16px 24px;\n}\nheader {\n  border-bottom: 1px solid var(--line);\n}\nfooter {\n  border-top: 1px solid var(--line);\n  justify-content: space-between;\n}\nfooter .grow {\n  overflow-wrap: anywhere;\n  max-height: 70px;\n  overflow: auto;\n}\nh1,\nh2,\np {\n  margin: 0;\n}\nh1,\nh2 {\n  font-size: 1.375rem;\n  line-height: 1.25;\n  letter-spacing: -0.03em;\n}\n.logo {\n  display: flex;\n  color: var(--accent);\n}\nnav {\n  margin-inline: 20px auto;\n}\nbutton,\ninput,\nselect {\n  font: inherit;\n  color: inherit;\n  border: none;\n  margin: 0;\n}\nbutton,\nselect,\ninput[type="checkbox"] {\n  cursor: pointer;\n}\nbutton {\n  font-weight: 700;\n  background: transparent;\n  padding: 8px 16px;\n  border-radius: var(--round);\n  box-shadow: inset 0 0 0 1px var(--sub);\n}\nbutton:enabled:hover {\n  box-shadow: inset 0 0 0 1px var(--text);\n}\nbutton:disabled,\ninput:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--text);\n  outline-offset: 2px;\n}\nbutton.primary {\n  --fill: var(--accent);\n  padding: 12px 24px;\n  background: var(--fill);\n  color: #000;\n  color: contrast-color(var(--fill));\n  box-shadow: none;\n}\nbutton.primary:enabled:hover {\n  --fill: var(--spice-button-active, var(--accent));\n  transform: scale(1.03);\n  box-shadow: none;\n}\nnav button,\n.tabs button,\n.badge {\n  font-weight: 400;\n  background: var(--chip);\n  box-shadow: none;\n  padding: 6px 12px;\n  overflow-wrap: anywhere;\n}\n:is(nav, .tabs, .fill) button:enabled:hover,\n.ghost:enabled:hover {\n  background: color-mix(in srgb, var(--text) 16%, transparent);\n  box-shadow: none;\n  color: var(--text);\n}\n:is(nav, .tabs, .fill) button[aria-pressed="true"],\n:is(nav, .tabs, .fill) button[aria-pressed="true"]:hover {\n  background: var(--text);\n  color: var(--surface);\n}\n.tabs,\n.fill {\n  flex-wrap: wrap;\n}\n.tabs button,\n.badge {\n  padding: 6px 11px;\n  font-size: 0.8125rem;\n}\n.ghost,\n.link,\n.commit,\n.track {\n  box-shadow: none;\n}\n.ghost {\n  display: grid;\n  place-items: center;\n  flex: 0 0 32px;\n  height: 32px;\n  padding: 0;\n  color: var(--sub);\n}\n.link,\n.link:enabled:hover {\n  color: var(--sub);\n  font-size: 0.8125rem;\n  padding: 4px;\n  box-shadow: none;\n  white-space: nowrap;\n}\n.link:enabled:hover {\n  color: var(--text);\n  text-decoration: underline;\n}\nmain {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: 320px minmax(0, 1fr);\n}\naside,\narticle,\nsection {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 8px;\n}\naside,\narticle,\n.tracks {\n  overflow: auto;\n  min-height: 0;\n  scrollbar-width: thin;\n  scrollbar-color: color-mix(in srgb, var(--sub) 45%, transparent) transparent;\n}\naside,\narticle {\n  padding: 20px 24px;\n}\naside {\n  gap: 16px;\n  padding-block: 16px;\n  background: var(--spice-sidebar, var(--surface));\n  border-inline-end: 1px solid var(--line);\n}\narticle {\n  padding-bottom: 12px;\n}\naside section {\n  gap: 6px;\n}\n.fill:empty,\n#intent:empty {\n  display: none;\n}\nsection > label {\n  font-weight: 700;\n}\ninput:not([type="checkbox"]),\nselect {\n  width: 100%;\n  min-width: 0;\n  padding: 9px 12px;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  text-overflow: ellipsis;\n}\nselect:hover,\ninput:not([type="checkbox"]):enabled:hover {\n  border-color: var(--sub);\n}\noption {\n  background: var(--panel);\n  color: var(--text);\n}\ninput::placeholder {\n  color: var(--sub);\n}\ninput[type="checkbox"] {\n  appearance: none;\n  flex-shrink: 0;\n  display: grid;\n  place-items: center;\n  width: 18px;\n  height: 18px;\n  border-radius: var(--round);\n  border: 1.5px solid var(--sub);\n}\ninput[type="checkbox"]:checked {\n  background: var(--accent);\n  border-color: var(--accent);\n  color: #000;\n  color: contrast-color(var(--accent));\n}\n.track input:checked::after {\n  content: "";\n  width: 8px;\n  height: 4px;\n  border: solid currentColor;\n  border-width: 0 0 2px 2px;\n  transform: translateY(-1px) rotate(-45deg);\n}\n#track:not(:checked) {\n  background: var(--sub);\n}\n#track {\n  width: 32px;\n  justify-items: start;\n  padding: 0 2px;\n  border: none;\n}\n#track::after {\n  content: "";\n  background: var(--surface);\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n}\n#track:checked {\n  justify-items: end;\n}\n#track:checked::after {\n  background: currentColor;\n}\nsmall,\n.sub,\n.empty,\n.eyebrow,\n.reason {\n  font-size: 0.8125rem;\n  color: var(--sub);\n}\nsmall {\n  display: block;\n}\n.grow {\n  min-width: 0;\n  flex: 1;\n}\n.cut {\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  display: block;\n}\n.row,\n.title {\n  justify-content: space-between;\n}\n.art {\n  display: grid;\n  place-items: center;\n  height: 40px;\n  width: 40px;\n  flex-shrink: 0;\n  background: var(--panel);\n  border-radius: var(--radius);\n  color: var(--sub);\n  object-fit: cover;\n}\n.track,\n.seed {\n  gap: 12px;\n}\n.track,\n.commit {\n  display: flex;\n  width: 100%;\n  text-align: start;\n  padding: 8px;\n  font-weight: 400;\n  border-radius: var(--radius);\n  cursor: pointer;\n}\n.track:hover,\n.track:enabled:hover,\n.commit:enabled:hover {\n  background: var(--hover);\n  box-shadow: none;\n}\n.track label {\n  cursor: pointer;\n  gap: 12px;\n}\n.track b,\n.seed b {\n  font-size: 0.9375rem;\n  font-weight: 400;\n}\n.reason {\n  max-width: 34%;\n  text-align: end;\n}\n.tracks {\n  flex: 1;\n  padding-inline: 4px;\n  margin-inline: -12px;\n}\n.group {\n  position: sticky;\n  top: 0;\n  padding: 6px 4px 6px 8px;\n  background: var(--surface);\n  border-bottom: 1px solid var(--line);\n  z-index: 1;\n  font-weight: 700;\n}\n.group span {\n  color: var(--sub);\n  font-weight: 400;\n  margin-inline-start: 6px;\n}\n.title select {\n  width: auto;\n  max-width: 48%;\n  font-size: 0.8125rem;\n  padding: 6px;\n  background: transparent;\n  border-color: transparent;\n  color: var(--sub);\n}\n.title select:hover {\n  color: var(--text);\n  background: var(--panel);\n}\n.empty {\n  margin: auto;\n  text-align: center;\n  max-width: 310px;\n  line-height: 1.7;\n  padding: 30px 0;\n  font-size: 0.875rem;\n}\n.commit {\n  position: relative;\n  flex-direction: column;\n  padding: 10px 10px 10px 28px;\n}\n.commit > * {\n  max-width: 100%;\n}\n.commit::before,\n.commit::after {\n  content: "";\n  position: absolute;\n}\n.commit::before {\n  top: 16px;\n  left: 9px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--sub);\n}\n.commit:not(:last-child)::after {\n  top: 26px;\n  left: 12px;\n  height: calc(100% - 12px);\n  width: 2px;\n  background: var(--line);\n}\n.commit[aria-pressed="true"] {\n  background: var(--chip);\n  font-weight: 700;\n}\n.commit[aria-pressed="true"]::before {\n  background: var(--accent);\n}\n.commit small {\n  font-weight: 400;\n}\n.add {\n  color: color-mix(in srgb, var(--accent) 65%, var(--text));\n}\n.remove,\n.error {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification-error, var(--text-negative, red)) 56%,\n    var(--text)\n  );\n}\n.move {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification, var(--text-announcement, var(--sub))) 50%,\n    var(--text)\n  );\n}\ndialog:has(.confirm) {\n  width: min(524px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n}\nmain:has(.confirm) {\n  flex: auto;\n  display: block;\n  overflow: auto;\n}\nfooter:has(.status:empty):has(#actions:empty) {\n  display: none;\n}\n.confirm {\n  margin: auto;\n  max-width: 450px;\n  gap: 16px;\n  padding: 24px;\n  text-align: center;\n  overflow: auto;\n}\n.confirm p {\n  color: var(--sub);\n  overflow-wrap: anywhere;\n}\n.confirm .row {\n  justify-content: center;\n  flex-wrap: wrap;\n}\n@media (max-width: 740px) {\n  main {\n    display: block;\n    overflow: auto;\n  }\n  aside,\n  article {\n    overflow: visible;\n    padding: 16px;\n  }\n  aside {\n    gap: 12px;\n    border: none;\n  }\n  article {\n    min-height: 200px;\n  }\n  header,\n  footer {\n    padding: 12px 16px;\n  }\n  nav {\n    margin-inline-start: auto;\n  }\n  .tracks {\n    overflow: visible;\n  }\n  footer {\n    font-size: 0.8125rem;\n    flex-wrap: wrap;\n  }\n  #actions .row {\n    flex-wrap: wrap;\n  }\n}\n@media (max-width: 450px) {\n  .logo,\n  .reason {\n    display: none;\n  }\n  h1,\n  h2 {\n    font-size: 1.125rem;\n  }\n  nav button {\n    padding-inline: 9px;\n  }\n  footer .grow {\n    flex-basis: 100%;\n  }\n}\n@media (forced-colors: active) {\n  input[type="checkbox"],\n  #track {\n    appearance: auto;\n    background: none;\n    width: 18px;\n  }\n  input[type="checkbox"]::after,\n  #track::after {\n    display: none;\n  }\n}\n';
-
-  // src/history.js
-  var equalOrder = (a, b) => a.length === b.length && a.every((t, i) => t.uri === b[i].uri);
-  function diff(before, after) {
-    const positions = /* @__PURE__ */ new Map();
-    before.forEach((t, i) => {
-      if (!positions.has(t.uri)) positions.set(t.uri, []);
-      positions.get(t.uri).push(i);
-    });
-    const used = /* @__PURE__ */ new Set(), common = [], added = [], ends = [], previous = [];
-    for (const [i, t] of after.entries()) {
-      const from = positions.get(t.uri)?.shift();
-      if (from === void 0) {
-        added.push(t);
-        continue;
-      }
-      used.add(from);
-      let l = 0, r = ends.length;
-      while (l < r) {
-        const m = l + r >> 1;
-        if (common[ends[m]].from < from) l = m + 1;
-        else r = m;
-      }
-      previous.push(ends[l - 1]);
-      ends[l] = common.push({ track: t, from, to: i }) - 1;
-    }
-    const kept = /* @__PURE__ */ new Set();
-    for (let i = ends.at(-1); i !== void 0; i = previous[i]) kept.add(i);
-    return {
-      added,
-      removed: before.filter((_, i) => !used.has(i)),
-      moved: common.filter((_, i) => !kept.has(i))
-    };
-  }
-  async function openHistory(user) {
-    if (!user) throw Error("Sign into Spotify to use Sonique.");
-    const db = await new Promise((resolve, reject) => {
-      const req = indexedDB.open("crate-v1-" + user, 1);
-      req.onupgradeneeded = () => {
-        const db2 = req.result;
-        db2.createObjectStore("lists", { keyPath: "uri" });
-        db2.createObjectStore("versions", {
-          keyPath: "id",
-          autoIncrement: true
-        }).createIndex("list", "uri");
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    });
-    function read(store, query) {
-      return new Promise((resolve, reject) => {
-        const request = query(db.transaction(store).objectStore(store));
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
-      });
-    }
-    function write(work) {
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(["lists", "versions"], "readwrite");
-        tx.oncomplete = () => resolve();
-        tx.onabort = () => reject(tx.error || Error("History could not be saved."));
-        work(tx.objectStore("lists"), tx.objectStore("versions"));
-      });
-    }
-    return {
-      lists: () => read("lists", (s) => s.getAll()),
-      versions: (uri) => read("versions", (s) => s.index("list").getAll(uri)),
-      setTracking: (uri, tracking) => write((lists) => {
-        const req = lists.get(uri);
-        req.onsuccess = () => {
-          if (req.result) lists.put({ ...req.result, tracking });
-        };
-      }),
-      save: ({ uri, name }, tracks, message = "", manual = false) => write((lists, versions) => {
-        const list = lists.get(uri);
-        const latest = versions.index("list").openCursor(IDBKeyRange.only(uri), "prev");
-        latest.onsuccess = () => {
-          const last = latest.result?.value;
-          const tracking = list.result?.tracking ?? true;
-          lists.put({ uri, name, tracking });
-          if (!manual && last && last.name === name && equalOrder(last.tracks, tracks))
-            return;
-          const snapshot = tracks.map(({ uri: uri2, name: name2, artists }) => ({
-            uri: uri2,
-            name: name2,
-            artists
-          }));
-          versions.add({
-            uri,
-            name,
-            time: Date.now(),
-            message: message || (!last ? "Initial snapshot" : last.name !== name ? "Playlist renamed" : "Playlist changed"),
-            tracks: snapshot
-          });
-        };
-      })
-    };
-  }
-
   // src/match.js
   var fold = (s) => String(s ?? "").normalize("NFKD").toLowerCase().replace(new RegExp("\\p{M}", "gu"), "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   var intents = [
@@ -229,7 +128,8 @@
     index,
     prompt,
     category,
-    source
+    source,
+    rank
   }) {
     const intent = interpret(prompt);
     const known = new Set(existing.map((t) => t.uri));
@@ -255,13 +155,15 @@
       const inferred = hits(intent.expanded);
       const match = direct.length + inferred.length;
       if ((intent.terms.length || intent.label) && !match) continue;
-      if (seed && !category && !match && !same && !neighbor && !shared) continue;
-      const score = direct.length * 10 + inferred.length * 4 + (same ? 8 : 0) + (neighbor ? 6 : 0) + (shared ? 4 : 0) + (t.sources.length > 1 ? 2 : 0);
+      const signal = rank?.(t, artists);
+      if (seed && !category && !match && !same && !neighbor && !shared && !signal?.together)
+        continue;
+      const score = (signal?.score || 0) + direct.length * 10 + inferred.length * 4 + (same ? 8 : 0) + (neighbor ? 6 : 0) + (shared ? 4 : 0) + (t.sources.length > 1 ? 2 : 0);
       const reason = direct[0] || inferred[0] || same && (seed ? "Same artist" : "Artist in playlist") || neighbor && "Related artist" || shared || t.sources.join(" + ");
       results.push({
         ...t,
         score,
-        reason,
+        reason: signal ? "Last.fm \xB7 " + signal.reason : reason,
         category: category || shared || tags[0] || "Other"
       });
     }
@@ -281,6 +183,336 @@
         ...pinned,
         ...results.filter((t) => t.uri !== seed?.uri).slice(0, intent.limit - pinned.length)
       ]
+    };
+  }
+
+  // src/scrobbles.js
+  function* csv(text) {
+    const delimiter = text.match(/^(?:"(?:[^"]|"")*"|[^,;\r\n]*)([,;])/)?.[1];
+    if (!delimiter) throw Error("Expected a CSV with Artist and Track columns.");
+    const field = delimiter === "," ? /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n?|\n|$)/y : /(?:"((?:[^"]|"")*)"|([^";\r\n]*))(;|\r\n?|\n|$)/y;
+    let row = [], columns;
+    while (field.lastIndex < text.length) {
+      const match = field.exec(text);
+      if (!match) throw Error("Check the quoting in your CSV.");
+      row.push(match[1]?.replaceAll('""', '"') ?? match[2]);
+      if (match[3] === delimiter && field.lastIndex < text.length) continue;
+      const values = row;
+      row = [];
+      if (values.length === 1 && !values[0].trim()) continue;
+      if (!columns) {
+        const names = values.map(fold);
+        const artist = names.findIndex(
+          (n) => ["artist", "artist name"].includes(n)
+        );
+        const track2 = names.findIndex(
+          (n) => ["track", "track name", "title", "song"].includes(n)
+        );
+        const date = names.findIndex(
+          (n) => ["date", "timestamp", "uts", "scrobble date"].includes(n)
+        );
+        if (artist >= 0 && track2 >= 0) {
+          columns = [artist, track2, date];
+          continue;
+        }
+        if (![4, 5].includes(values.length) || !timestamp(values.at(-1)))
+          throw Error("Expected Artist and Track columns in the CSV.");
+        columns = [0, values.length - 2, values.length - 1];
+      }
+      yield columns.map((i) => values[i]);
+    }
+  }
+  function* records(text) {
+    if (!/^[\[{]/.test(text)) return yield* csv(text);
+    const data = JSON.parse(text);
+    const rows = data?.recenttracks?.track ?? data?.scrobbles ?? data;
+    if (!Array.isArray(rows))
+      throw Error("Expected Last.fm scrobbles or recenttracks JSON.");
+    for (const row of rows) {
+      if (!row || row["@attr"]?.nowplaying === "true") continue;
+      yield [
+        row.artist?.["#text"] ?? row.artist?.name ?? row.artist,
+        row.track ?? row.name,
+        row.date?.uts ?? row.date ?? row.timestamp
+      ];
+    }
+  }
+  function timestamp(value) {
+    if (!value) return 0;
+    const n = Number(value);
+    return Number.isFinite(n) ? n < 1e11 ? n * 1e3 : n : Date.parse(value);
+  }
+  var increment = (counts, key) => counts.set(key, (counts.get(key) || 0) + 1);
+  function parseScrobbles(text) {
+    const tracks = /* @__PURE__ */ new Map(), artists = /* @__PURE__ */ new Map(), pairs = /* @__PURE__ */ new Map(), timed = [];
+    let count = 0;
+    for (const [a, t, date] of records(text.trim())) {
+      if (typeof a !== "string" || typeof t !== "string") continue;
+      const artist = fold(a), name = fold(t);
+      if (!artist || !name) continue;
+      count++;
+      increment(tracks, artist + "\n" + name);
+      increment(artists, artist);
+      const time = timestamp(date);
+      if (time > 0) timed.push({ artist, time });
+    }
+    if (!count) throw Error("No completed plays found. Check your export.");
+    timed.sort((a, b) => a.time - b.time);
+    for (let i = 1; i < timed.length; i++) {
+      const a = timed[i - 1], b = timed[i];
+      if (a.artist === b.artist || a.time === b.time || b.time - a.time > 30 * 60 * 1e3)
+        continue;
+      for (const [from, to] of [
+        [a.artist, b.artist],
+        [b.artist, a.artist]
+      ]) {
+        if (!pairs.has(from)) pairs.set(from, /* @__PURE__ */ new Map());
+        increment(pairs.get(from), to);
+      }
+    }
+    for (const [artist, neighbors] of pairs) {
+      for (const [other, n] of neighbors) if (n < 2) neighbors.delete(other);
+      if (!neighbors.size) pairs.delete(artist);
+    }
+    return { count, tracks, artists, pairs };
+  }
+  function rankScrobbles(profile) {
+    if (!profile) return;
+    return (track2, anchors) => {
+      const name = fold(track2.name);
+      let plays = 0, artistPlays = 0, together = 0;
+      for (const artist of track2.artists.map(fold)) {
+        plays = Math.max(plays, profile.tracks.get(artist + "\n" + name) || 0);
+        artistPlays = Math.max(artistPlays, profile.artists.get(artist) || 0);
+        for (const [other, n] of profile.pairs.get(artist) || [])
+          if (anchors.has(other)) together = Math.max(together, n);
+      }
+      const favorite = plays ? Math.min(4, Math.log2(1 + plays)) : artistPlays >= 3 ? 1 : 0;
+      if (!favorite && !together) return;
+      return {
+        together,
+        score: favorite + (together ? 5 : 0),
+        reason: together ? "Played together" : plays ? plays.toLocaleString() + " play" + (plays === 1 ? "" : "s") : "Frequent artist"
+      };
+    };
+  }
+  async function profileStore(user, value) {
+    const request = indexedDB.open("sonique-lastfm-" + user, 1);
+    return new Promise((resolve, reject) => {
+      request.onupgradeneeded = () => request.result.createObjectStore("stats");
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const read = value === void 0;
+        const tx = db.transaction("stats", read ? "readonly" : "readwrite");
+        const store = tx.objectStore("stats");
+        const op = read ? store.get("profile") : value ? store.put(value, "profile") : store.delete("profile");
+        tx.oncomplete = () => resolve(op.result);
+        tx.onabort = () => reject(tx.error);
+        db.close();
+      };
+    });
+  }
+
+  // src/markup.js
+  var logo = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 8v8M18 8c0 6-12 3-12 8"/></svg>';
+  var closeIcon = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 2 12 12M14 2 2 14"/></svg>';
+  var esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  var option = (value, label, current) => '<option value="' + esc(value) + '" ' + (value === current ? "selected" : "") + ">" + esc(label) + "</option>";
+  var stamp = (t) => new Date(t).toLocaleString(void 0, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+  var art = (t) => /^https:\/\/(?:i|image-cdn)\.scdn\.co\//.test(t.image) ? '<img alt="" class="art" loading="lazy" src="' + esc(t.image) + '">' : '<span class="art">\u266A</span>';
+  var title = (t) => '<span class="grow"><b class="cut">' + esc(t.name) + '</b><small class="cut">' + esc(t.artists.join(", ")) + "</small></span>";
+
+  // src/lastfm.js
+  var maxSize = 32 * 1024 * 1024;
+  async function lastfmSettings(root, user) {
+    let profile;
+    try {
+      profile = await profileStore(user);
+    } catch {
+    }
+    const settings = {
+      rank: rankScrobbles(profile),
+      get label() {
+        return profile ? "Last.fm \u2713" : "Last.fm";
+      },
+      open(refresh) {
+        const dialog = document.createElement("dialog");
+        dialog.className = "lastfm";
+        dialog.setAttribute("aria-labelledby", "lastfm-heading");
+        dialog.innerHTML = `<header class="row"><h2 id="lastfm-heading">Last.fm listening history</h2>
+        <button class="ghost" aria-label="Close Last.fm">${closeIcon}</button></header>
+        <section>
+        ${profile ? `<strong>${profile.count.toLocaleString()} scrobbles imported</strong>` : ""}
+        <p>Boost songs you replay and artists you listen to together. Only play counts and artist pair counts stay on this device, under your Spotify account.</p>
+        <label for="scrobbles">Choose a CSV or JSON file</label>
+        <input type="file" id="scrobbles" accept=".csv,.json">
+        <small>Up to 32 MB. Use Artist and Track columns, with an optional Date, or Last.fm recenttracks JSON.</small>
+        <label for="paste">Or paste your scrobbles</label>
+        <textarea id="paste" rows="3" spellcheck="false" placeholder="Artist,Track,Date"></textarea>
+        <div class="error" role="alert"></div>
+        </section><footer>
+        <button class="link" data-remove ${profile ? "" : "hidden"}>Remove history</button>
+        <button class="primary" data-import>${profile ? "Replace history" : "Import history"}</button>
+        </footer>`;
+        root.append(dialog);
+        const q = (selector) => dialog.querySelector(selector);
+        const file = q("input"), paste = q("textarea");
+        file.onchange = () => {
+          if (file.files.length) paste.value = "";
+        };
+        paste.oninput = () => {
+          if (paste.value) file.value = "";
+        };
+        q(".ghost").onclick = () => dialog.close();
+        dialog.onclose = () => dialog.remove();
+        dialog.oncancel = (event) => {
+          if (dialog.inert) event.preventDefault();
+        };
+        async function update(remove) {
+          dialog.inert = true;
+          const error = q("[role=alert]");
+          error.textContent = "";
+          let next = null;
+          if (!remove) {
+            try {
+              const source = file.files[0];
+              if ((source?.size ?? paste.value.length) > maxSize)
+                throw Error("Please use an export under 32 MB.");
+              const text = source ? await source.text() : paste.value;
+              if (!text.trim())
+                throw Error("Choose a file or paste your listening history.");
+              next = parseScrobbles(text);
+            } catch (e) {
+              dialog.inert = false;
+              error.textContent = e instanceof SyntaxError ? "Couldn\u2019t read the JSON. Check your export." : e.message;
+              return;
+            }
+          }
+          try {
+            await profileStore(user, next);
+          } catch {
+            dialog.inert = false;
+            error.textContent = "Couldn\u2019t update Last.fm data. Check Spotify\u2019s local storage.";
+            return;
+          }
+          profile = next;
+          settings.rank = rankScrobbles(profile);
+          dialog.close();
+          refresh();
+        }
+        q("[data-import]").onclick = () => update(false);
+        q("[data-remove]").onclick = () => update(true);
+        dialog.showModal();
+      }
+    };
+    return settings;
+  }
+
+  // src/ui.css
+  var ui_default = '/* Inherit the client font and live theme tokens across the shadow boundary. */\n:host {\n  font-family: inherit;\n}\n* {\n  box-sizing: border-box;\n}\ndialog {\n  --surface: var(--spice-main, var(--background-base, #121212));\n  --text: var(--spice-text, var(--text-base, #fff));\n  --sub: var(--spice-subtext, var(--text-subdued, #b3b3b3));\n  --accent: var(--spice-button, var(--essential-bright-accent, #1ed760));\n  --shadow: var(--spice-shadow, #000);\n  --panel: var(\n    --spice-main-elevated,\n    var(--background-elevated-base, var(--spice-card, var(--surface)))\n  );\n  --hover: var(\n    --spice-highlight-elevated,\n    var(--background-elevated-highlight, var(--panel))\n  );\n  --line: color-mix(in srgb, var(--text) 12%, transparent);\n  --chip: color-mix(in srgb, var(--text) 9%, transparent);\n  --radius: var(--encore-corner-radius-base, 4px);\n  --round: var(--encore-border-radius-rounded, 9999px);\n  width: min(940px, 96vw);\n  height: min(720px, 94vh);\n  max-width: none;\n  max-height: none;\n  padding: 0;\n  border: 0;\n  border-radius: var(--encore-corner-radius-larger-2, 8px);\n  background: var(--surface);\n  color: var(--text);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--shadow) 45%, transparent);\n  overflow: hidden;\n  font-family: inherit;\n  font-size: 0.875rem;\n  line-height: 1.4;\n  text-align: start;\n  -webkit-app-region: no-drag;\n}\ndialog[open] {\n  display: flex;\n  flex-direction: column;\n}\ndialog::backdrop {\n  background: rgba(var(--spice-rgb-shadow, 0, 0, 0), 0.7);\n}\nheader,\nfooter,\n.row,\nnav,\n.title,\n.tabs,\n.fill {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\nheader,\nfooter {\n  flex-shrink: 0;\n  padding: 16px 24px;\n}\nheader {\n  border-bottom: 1px solid var(--line);\n}\nfooter {\n  border-top: 1px solid var(--line);\n  justify-content: space-between;\n}\nfooter .grow {\n  overflow-wrap: anywhere;\n  max-height: 70px;\n  overflow: auto;\n}\nh1,\nh2,\np {\n  margin: 0;\n}\nh1,\nh2 {\n  font-size: 1.375rem;\n  line-height: 1.25;\n  letter-spacing: -0.03em;\n}\n.logo {\n  display: flex;\n  color: var(--accent);\n}\nnav {\n  margin-inline: 20px auto;\n}\nbutton,\ninput,\nselect {\n  font: inherit;\n  color: inherit;\n  border: none;\n  margin: 0;\n}\nbutton,\nselect,\ninput[type="checkbox"] {\n  cursor: pointer;\n}\nbutton {\n  font-weight: 700;\n  background: transparent;\n  padding: 8px 16px;\n  border-radius: var(--round);\n  box-shadow: inset 0 0 0 1px var(--sub);\n}\nbutton:enabled:hover {\n  box-shadow: inset 0 0 0 1px var(--text);\n}\nbutton:disabled,\ninput:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--text);\n  outline-offset: 2px;\n}\nbutton.primary {\n  --fill: var(--accent);\n  padding: 12px 24px;\n  background: var(--fill);\n  color: #000;\n  color: contrast-color(var(--fill));\n  box-shadow: none;\n}\nbutton.primary:enabled:hover {\n  --fill: var(--spice-button-active, var(--accent));\n  transform: scale(1.03);\n  box-shadow: none;\n}\nnav button,\n.tabs button,\n.badge {\n  font-weight: 400;\n  background: var(--chip);\n  box-shadow: none;\n  padding: 6px 12px;\n  overflow-wrap: anywhere;\n}\n:is(nav, .tabs, .fill) button:enabled:hover,\n.ghost:enabled:hover {\n  background: color-mix(in srgb, var(--text) 16%, transparent);\n  box-shadow: none;\n  color: var(--text);\n}\n:is(nav, .tabs, .fill) button[aria-pressed="true"],\n:is(nav, .tabs, .fill) button[aria-pressed="true"]:hover {\n  background: var(--text);\n  color: var(--surface);\n}\n.tabs,\n.fill {\n  flex-wrap: wrap;\n}\n.tabs button,\n.badge {\n  padding: 6px 11px;\n  font-size: 0.8125rem;\n}\n.ghost,\n.link,\n.commit,\n.track {\n  box-shadow: none;\n}\n.ghost {\n  display: grid;\n  place-items: center;\n  flex: 0 0 32px;\n  height: 32px;\n  padding: 0;\n  color: var(--sub);\n}\n.link,\n.link:enabled:hover {\n  color: var(--sub);\n  font-size: 0.8125rem;\n  padding: 4px;\n  box-shadow: none;\n  white-space: nowrap;\n}\n.link:enabled:hover {\n  color: var(--text);\n  text-decoration: underline;\n}\nmain {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: 320px minmax(0, 1fr);\n}\naside,\narticle,\nsection {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 8px;\n}\naside,\narticle,\n.tracks {\n  overflow: auto;\n  min-height: 0;\n  scrollbar-width: thin;\n  scrollbar-color: color-mix(in srgb, var(--sub) 45%, transparent) transparent;\n}\naside,\narticle {\n  padding: 20px 24px;\n}\naside {\n  gap: 12px;\n  padding-block: 16px;\n  background: var(--spice-sidebar, var(--surface));\n  border-inline-end: 1px solid var(--line);\n}\narticle {\n  padding-bottom: 12px;\n}\naside section {\n  gap: 6px;\n}\n.fill:empty,\n#intent:empty {\n  display: none;\n}\nsection > label {\n  font-weight: 700;\n}\ninput:not([type="checkbox"]),\nselect {\n  width: 100%;\n  min-width: 0;\n  padding: 9px 12px;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  text-overflow: ellipsis;\n}\nselect:hover,\ninput:not([type="checkbox"]):enabled:hover {\n  border-color: var(--sub);\n}\noption {\n  background: var(--panel);\n  color: var(--text);\n}\ninput::placeholder {\n  color: var(--sub);\n}\ninput[type="checkbox"] {\n  appearance: none;\n  flex-shrink: 0;\n  display: grid;\n  place-items: center;\n  width: 18px;\n  height: 18px;\n  border-radius: var(--round);\n  border: 1.5px solid var(--sub);\n}\ninput[type="checkbox"]:checked {\n  background: var(--accent);\n  border-color: var(--accent);\n  color: #000;\n  color: contrast-color(var(--accent));\n}\n.track input:checked::after {\n  content: "";\n  width: 8px;\n  height: 4px;\n  border: solid currentColor;\n  border-width: 0 0 2px 2px;\n  transform: translateY(-1px) rotate(-45deg);\n}\n#track:not(:checked) {\n  background: var(--sub);\n}\n#track {\n  width: 32px;\n  justify-items: start;\n  padding: 0 2px;\n  border: none;\n}\n#track::after {\n  content: "";\n  background: var(--surface);\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n}\n#track:checked {\n  justify-items: end;\n}\n#track:checked::after {\n  background: currentColor;\n}\nsmall,\n.sub,\n.empty,\n.eyebrow,\n.reason {\n  font-size: 0.8125rem;\n  color: var(--sub);\n}\nsmall {\n  display: block;\n}\n.grow {\n  min-width: 0;\n  flex: 1;\n}\n.cut {\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  display: block;\n}\n.row,\n.title {\n  justify-content: space-between;\n}\n.art {\n  display: grid;\n  place-items: center;\n  height: 40px;\n  width: 40px;\n  flex-shrink: 0;\n  background: var(--panel);\n  border-radius: var(--radius);\n  color: var(--sub);\n  object-fit: cover;\n}\n.track,\n.seed {\n  gap: 12px;\n}\n.track,\n.commit {\n  display: flex;\n  width: 100%;\n  text-align: start;\n  padding: 8px;\n  font-weight: 400;\n  border-radius: var(--radius);\n  cursor: pointer;\n}\n.track:hover,\n.track:enabled:hover,\n.commit:enabled:hover {\n  background: var(--hover);\n  box-shadow: none;\n}\n.track label {\n  cursor: pointer;\n  gap: 12px;\n}\n.track b,\n.seed b {\n  font-size: 0.9375rem;\n  font-weight: 400;\n}\n.reason {\n  max-width: 34%;\n  text-align: end;\n}\n.tracks {\n  flex: 1;\n  padding-inline: 4px;\n  margin-inline: -12px;\n}\n.group {\n  position: sticky;\n  top: 0;\n  padding: 6px 4px 6px 8px;\n  background: var(--surface);\n  border-bottom: 1px solid var(--line);\n  z-index: 1;\n  font-weight: 700;\n}\n.group span {\n  color: var(--sub);\n  font-weight: 400;\n  margin-inline-start: 6px;\n}\n.title select {\n  width: auto;\n  max-width: 48%;\n  font-size: 0.8125rem;\n  padding: 6px;\n  background: transparent;\n  border-color: transparent;\n  color: var(--sub);\n}\n.title select:hover {\n  color: var(--text);\n  background: var(--panel);\n}\n.empty {\n  margin: auto;\n  text-align: center;\n  max-width: 310px;\n  line-height: 1.7;\n  padding: 30px 0;\n  font-size: 0.875rem;\n}\n.commit {\n  position: relative;\n  flex-direction: column;\n  padding: 10px 10px 10px 28px;\n}\n.commit > * {\n  max-width: 100%;\n}\n.commit::before,\n.commit::after {\n  content: "";\n  position: absolute;\n}\n.commit::before {\n  top: 16px;\n  left: 9px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--sub);\n}\n.commit:not(:last-child)::after {\n  top: 26px;\n  left: 12px;\n  height: calc(100% - 12px);\n  width: 2px;\n  background: var(--line);\n}\n.commit[aria-pressed="true"] {\n  background: var(--chip);\n  font-weight: 700;\n}\n.commit[aria-pressed="true"]::before {\n  background: var(--accent);\n}\n.commit small {\n  font-weight: 400;\n}\n.add {\n  color: color-mix(in srgb, var(--accent) 65%, var(--text));\n}\n.remove,\n.error {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification-error, var(--text-negative, red)) 56%,\n    var(--text)\n  );\n}\n.move {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification, var(--text-announcement, var(--sub))) 50%,\n    var(--text)\n  );\n}\ndialog:has(.confirm) {\n  width: min(524px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n}\nmain:has(.confirm) {\n  flex: auto;\n  display: block;\n  overflow: auto;\n}\nfooter:has(.status:empty):has(#actions:empty) {\n  display: none;\n}\n.confirm {\n  margin: auto;\n  max-width: 450px;\n  gap: 16px;\n  padding: 24px;\n  text-align: center;\n  overflow: auto;\n}\n.confirm p {\n  color: var(--sub);\n  overflow-wrap: anywhere;\n}\n.confirm .row {\n  justify-content: center;\n  flex-wrap: wrap;\n}\n@media (max-width: 740px) {\n  main {\n    display: block;\n    overflow: auto;\n  }\n  aside,\n  article {\n    overflow: visible;\n    padding: 16px;\n  }\n  aside {\n    gap: 12px;\n    border: none;\n  }\n  article {\n    min-height: 200px;\n  }\n  header,\n  footer {\n    padding: 12px 16px;\n  }\n  nav {\n    margin-inline-start: auto;\n  }\n  .tracks {\n    overflow: visible;\n  }\n  footer {\n    font-size: 0.8125rem;\n    flex-wrap: wrap;\n  }\n  #actions .row {\n    flex-wrap: wrap;\n  }\n}\n@media (max-width: 450px) {\n  .logo,\n  .reason {\n    display: none;\n  }\n  h1,\n  h2 {\n    font-size: 1.125rem;\n  }\n  nav button {\n    padding-inline: 9px;\n  }\n  footer .grow {\n    flex-basis: 100%;\n  }\n}\n@media (forced-colors: active) {\n  input[type="checkbox"],\n  #track {\n    appearance: auto;\n    background: none;\n    width: 18px;\n  }\n  input[type="checkbox"]::after,\n  #track::after {\n    display: none;\n  }\n}\n\n.lastfm {\n  width: min(460px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n  overflow: auto;\n}\n.lastfm section {\n  padding: 20px 24px;\n}\n.lastfm label {\n  margin-top: 8px;\n}\n.lastfm input::file-selector-button {\n  background: var(--chip);\n  border: none;\n  border-radius: var(--round);\n  color: var(--text);\n  font: inherit;\n  font-weight: 700;\n  padding: 6px 12px;\n  margin-inline-end: 12px;\n  cursor: pointer;\n}\n.lastfm input::file-selector-button:hover {\n  background: var(--hover);\n}\n.lastfm textarea {\n  resize: vertical;\n  font: inherit;\n  color: inherit;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  padding: 9px 12px;\n}\n.lastfm .primary {\n  margin-inline-start: auto;\n}\n';
+
+  // src/history.js
+  var equalOrder = (a, b) => a.length === b.length && a.every((t, i) => t.uri === b[i].uri);
+  function diff(before, after) {
+    const positions = /* @__PURE__ */ new Map();
+    before.forEach((t, i) => {
+      if (!positions.has(t.uri)) positions.set(t.uri, []);
+      positions.get(t.uri).push(i);
+    });
+    const used = /* @__PURE__ */ new Set(), common = [], added = [], ends = [], previous = [];
+    for (const [i, t] of after.entries()) {
+      const from = positions.get(t.uri)?.shift();
+      if (from === void 0) {
+        added.push(t);
+        continue;
+      }
+      used.add(from);
+      let l = 0, r = ends.length;
+      while (l < r) {
+        const m = l + r >> 1;
+        if (common[ends[m]].from < from) l = m + 1;
+        else r = m;
+      }
+      previous.push(ends[l - 1]);
+      ends[l] = common.push({ track: t, from, to: i }) - 1;
+    }
+    const kept = /* @__PURE__ */ new Set();
+    for (let i = ends.at(-1); i !== void 0; i = previous[i]) kept.add(i);
+    return {
+      added,
+      removed: before.filter((_, i) => !used.has(i)),
+      moved: common.filter((_, i) => !kept.has(i))
+    };
+  }
+  async function openHistory(user) {
+    if (!user) throw Error("Sign into Spotify to use Sonique.");
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open("crate-v1-" + user, 1);
+      req.onupgradeneeded = () => {
+        const db2 = req.result;
+        db2.createObjectStore("lists", { keyPath: "uri" });
+        db2.createObjectStore("versions", {
+          keyPath: "id",
+          autoIncrement: true
+        }).createIndex("list", "uri");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    function read(store, query) {
+      return new Promise((resolve, reject) => {
+        const request = query(db.transaction(store).objectStore(store));
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    function write(work) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(["lists", "versions"], "readwrite");
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error || Error("History could not be saved."));
+        work(tx.objectStore("lists"), tx.objectStore("versions"));
+      });
+    }
+    return {
+      lists: () => read("lists", (s) => s.getAll()),
+      versions: (uri) => read("versions", (s) => s.index("list").getAll(uri)),
+      setTracking: (uri, tracking) => write((lists) => {
+        const req = lists.get(uri);
+        req.onsuccess = () => {
+          if (req.result) lists.put({ ...req.result, tracking });
+        };
+      }),
+      save: ({ uri, name }, tracks, message = "", manual = false) => write((lists, versions) => {
+        const list = lists.get(uri);
+        const latest = versions.index("list").openCursor(IDBKeyRange.only(uri), "prev");
+        latest.onsuccess = () => {
+          const last = latest.result?.value;
+          const tracking = list.result?.tracking ?? true;
+          lists.put({ uri, name, tracking });
+          if (!manual && last && last.name === name && equalOrder(last.tracks, tracks))
+            return;
+          const snapshot = tracks.map(({ uri: uri2, name: name2, artists }) => ({
+            uri: uri2,
+            name: name2,
+            artists
+          }));
+          versions.add({
+            uri,
+            name,
+            time: Date.now(),
+            message: message || (!last ? "Initial snapshot" : last.name !== name ? "Playlist renamed" : "Playlist changed"),
+            tracks: snapshot
+          });
+        };
+      })
     };
   }
 
@@ -438,21 +670,6 @@
     };
   }
 
-  // src/markup.js
-  var logo = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 8v8M18 8c0 6-12 3-12 8"/></svg>';
-  var closeIcon = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 2 12 12M14 2 2 14"/></svg>';
-  var esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-  var option = (value, label, current) => '<option value="' + esc(value) + '" ' + (value === current ? "selected" : "") + ">" + esc(label) + "</option>";
-  var stamp = (t) => new Date(t).toLocaleString(void 0, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit"
-  });
-  var art = (t) => /^https:\/\/(?:i|image-cdn)\.scdn\.co\//.test(t.image) ? '<img alt="" class="art" loading="lazy" src="' + esc(t.image) + '">' : '<span class="art">\u266A</span>';
-  var title = (t) => '<span class="grow"><b class="cut">' + esc(t.name) + '</b><small class="cut">' + esc(t.artists.join(", ")) + "</small></span>";
-
   // src/preview.css
   var preview_default = 'button.preview,\nbutton.preview:enabled:hover {\n  position: relative;\n  padding: 0;\n  flex: 0 0 40px;\n  width: 40px;\n  height: 40px;\n  box-shadow: none;\n  background: transparent;\n  border-radius: var(--radius);\n  overflow: hidden;\n}\nbutton.preview svg {\n  position: absolute;\n  inset: auto 2px 2px auto;\n  width: 19px;\n  height: 19px;\n  border-radius: 50%;\n  padding: 2px;\n  background: rgb(0 0 0 / 80%);\n  fill: white;\n}\n.preview:is(:hover, :focus-visible, [data-playing="true"]) svg {\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  padding: 8px;\n  background: rgb(0 0 0 / 60%);\n  border-radius: inherit;\n}\n.preview[data-playing="true"] .play,\n.preview:not([data-playing="true"]) .pause {\n  display: none;\n}\n.preview[data-playing="true"] svg {\n  fill: var(--accent);\n}\n.preview:disabled {\n  cursor: wait;\n}\n';
 
@@ -593,7 +810,7 @@
       }
     }
   }
-  function playlistView({ api, history, open, run, current, previews }, uri, host) {
+  function playlistView({ api, history, open, run, current, previews, lastfm }, uri, host) {
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = `<style>${playlist_default}</style>
     <div class="bar">
@@ -663,6 +880,7 @@
         ...library,
         existing: tracks,
         source: "Both",
+        rank: lastfm.rank,
         prompt: q("input").value,
         related: /* @__PURE__ */ new Set()
       });
@@ -679,12 +897,19 @@
     }
     function suggest() {
       offset = 0;
-      panel.innerHTML = `<div class="line"><input maxlength="140" placeholder="Mood, activity or artist" aria-label="Filter suggestions"><button class="link" data-next>Show more</button></div><div class="songs"></div><div role="status"></div>`;
+      panel.innerHTML = `<div class="line"><input maxlength="140" placeholder="Mood, activity or artist" aria-label="Filter suggestions"><button class="link" data-lastfm>${lastfm.label}</button><button class="link" data-next>Show more</button></div><div class="songs"></div><div role="status"></div>`;
       q("[role=status]").textContent = library.warnings.join(" \xB7 ");
       q("input").oninput = () => {
         offset = 0;
         results();
       };
+      const button = q("[data-lastfm]");
+      button.onclick = () => lastfm.open(() => {
+        if (!button.isConnected || !live()) return;
+        button.textContent = lastfm.label;
+        offset = 0;
+        results();
+      });
       q("[data-next]").onclick = () => {
         offset += 4;
         results();
@@ -894,6 +1119,7 @@
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = "<style>" + ui_default + '</style><dialog part="dialog" aria-label="Sonique playlist tools"></dialog>';
     document.body.append(host);
+    const lastfm = await lastfmSettings(root, S.Platform.username);
     const previews = createPreviews(S);
     previews.attach(root);
     const $ = (s) => root.querySelector(s);
@@ -1085,14 +1311,14 @@
       ${seed ? `<div class="row seed">${art(seed)}${title(seed)}<button class="ghost" data-do="clear" aria-label="Clear seed">${closeIcon}</button></div>
       <div class="fill">${s.seedTags.map((c) => `<button class="badge" data-tag="${esc(c)}">${esc(c)}</button>`).join("")}</div>
       <small>${s.related.size ? s.related.size + " related artists \xB7 " : ""}${categories(seed, s.library.index).length ? "From Liked Songs" : s.seedTags.length ? "Categories suggested from similar artists" : "Showing artist matches"}</small>` : `<button data-do="playing" ${active() ? "" : "disabled"}>Use current song</button><small>Or right-click a track to start a mix.</small>`}</section>
-      <section><label>Source</label><div class="tabs">${["Both", "Liked Songs", "Recent plays"].map((x) => `<button data-source="${x}" aria-pressed="${s.source === x}">${x}</button>`).join("")}</div></section>
+      <section><div class="row"><strong>Source</strong><button data-do="lastfm" class="link">${lastfm.label}</button></div><div class="tabs">${["Both", "Liked Songs", "Recent plays"].map((x) => `<button data-source="${x}" aria-pressed="${s.source === x}">${x}</button>`).join("")}</div></section>
       <section><label for="prompt">Describe your mix</label><input id="prompt" maxlength="140" placeholder="10 songs for a late night drive" value="${esc(s.prompt)}">
       <div class="fill">${["Gym", "Focus", "Unwind"].map((x) => `<button class="badge" data-prompt="${x}">${x}</button>`).join("")}</div>
       <small id="intent"></small></section>
       <section><label for="category">Category</label><select id="category">${option("", "All categories", s.category)}${tags.map((t) => option(t, t, s.category)).join("")}</select></section>`;
       suggest(s);
     }
-    function suggest(s) {
+    function suggest(s, preserve = false) {
       for (const button2 of root.querySelectorAll("[data-prompt], [data-tag]")) {
         const { prompt, tag } = button2.dataset;
         button2.setAttribute(
@@ -1103,10 +1329,15 @@
       const { tracks, intent } = recommend({
         ...s,
         ...s.library,
-        existing: s.tracks
+        existing: s.tracks,
+        rank: lastfm.rank
       });
       s.proposals = tracks;
-      s.checked = new Set(tracks.map((t) => t.uri));
+      if (preserve)
+        s.checked = new Set(
+          tracks.filter((t) => s.checked.has(t.uri)).map((t) => t.uri)
+        );
+      else s.checked = new Set(tracks.map((t) => t.uri));
       $("#intent").textContent = [
         intent.label || (s.prompt ? "Keyword search" : ""),
         intent.clean ? "Clean only" : "",
@@ -1280,6 +1511,12 @@
       const el = event.target.closest("button,[data-open]");
       if (!el || busy) return;
       const s = session, d = el.dataset;
+      if (d.do === "lastfm")
+        return lastfm.open(() => {
+          if (s !== session || !dialog.open) return;
+          el.textContent = lastfm.label;
+          suggest(s, true);
+        });
       if (d.do === "close") return dialog.close();
       if (d.open || d.do === "visit") {
         dialog.close();
@@ -1391,7 +1628,8 @@
         open,
         run,
         previews,
-        route: S.Platform.History
+        route: S.Platform.History,
+        lastfm
       },
       dialog
     );

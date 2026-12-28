@@ -1,3 +1,4 @@
+import { lastfmSettings } from "./lastfm.js";
 import css from "./ui.css";
 import { openHistory, diff, equalOrder } from "./history.js";
 import { recommend, categories, seedCategories } from "./match.js";
@@ -19,6 +20,7 @@ async function start(S) {
     css +
     '</style><dialog part="dialog" aria-label="Sonique playlist tools"></dialog>';
   document.body.append(host);
+  const lastfm = await lastfmSettings(root, S.Platform.username);
   const previews = createPreviews(S);
   previews.attach(root);
   const $ = (s) => root.querySelector(s);
@@ -228,14 +230,14 @@ async function start(S) {
       <small>${s.related.size ? s.related.size + " related artists · " : ""}${categories(seed, s.library.index).length ? "From Liked Songs" : s.seedTags.length ? "Categories suggested from similar artists" : "Showing artist matches"}</small>`
           : `<button data-do="playing" ${active() ? "" : "disabled"}>Use current song</button><small>Or right-click a track to start a mix.</small>`
       }</section>
-      <section><label>Source</label><div class="tabs">${["Both", "Liked Songs", "Recent plays"].map((x) => `<button data-source="${x}" aria-pressed="${s.source === x}">${x}</button>`).join("")}</div></section>
+      <section><div class="row"><strong>Source</strong><button data-do="lastfm" class="link">${lastfm.label}</button></div><div class="tabs">${["Both", "Liked Songs", "Recent plays"].map((x) => `<button data-source="${x}" aria-pressed="${s.source === x}">${x}</button>`).join("")}</div></section>
       <section><label for="prompt">Describe your mix</label><input id="prompt" maxlength="140" placeholder="10 songs for a late night drive" value="${esc(s.prompt)}">
       <div class="fill">${["Gym", "Focus", "Unwind"].map((x) => `<button class="badge" data-prompt="${x}">${x}</button>`).join("")}</div>
       <small id="intent"></small></section>
       <section><label for="category">Category</label><select id="category">${option("", "All categories", s.category)}${tags.map((t) => option(t, t, s.category)).join("")}</select></section>`;
     suggest(s);
   }
-  function suggest(s) {
+  function suggest(s, preserve = false) {
     for (const button of root.querySelectorAll("[data-prompt], [data-tag]")) {
       const { prompt, tag } = button.dataset;
       button.setAttribute(
@@ -247,9 +249,14 @@ async function start(S) {
       ...s,
       ...s.library,
       existing: s.tracks,
+      rank: lastfm.rank,
     });
     s.proposals = tracks;
-    s.checked = new Set(tracks.map((t) => t.uri));
+    if (preserve)
+      s.checked = new Set(
+        tracks.filter((t) => s.checked.has(t.uri)).map((t) => t.uri),
+      );
+    else s.checked = new Set(tracks.map((t) => t.uri));
     $("#intent").textContent = [
       intent.label || (s.prompt ? "Keyword search" : ""),
       intent.clean ? "Clean only" : "",
@@ -485,6 +492,12 @@ async function start(S) {
     if (!el || busy) return;
     const s = session,
       d = el.dataset;
+    if (d.do === "lastfm")
+      return lastfm.open(() => {
+        if (s !== session || !dialog.open) return;
+        el.textContent = lastfm.label;
+        suggest(s, true);
+      });
     if (d.do === "close") return dialog.close();
     if (d.open || d.do === "visit") {
       dialog.close();
@@ -617,6 +630,7 @@ async function start(S) {
       run,
       previews,
       route: S.Platform.History,
+      lastfm,
     },
     dialog,
   );

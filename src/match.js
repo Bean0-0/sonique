@@ -155,6 +155,7 @@ export function recommend({
   prompt,
   category,
   source,
+  rank,
 }) {
   const intent = interpret(prompt);
   const known = new Set(existing.map((t) => t.uri));
@@ -187,8 +188,19 @@ export function recommend({
     const inferred = hits(intent.expanded);
     const match = direct.length + inferred.length;
     if ((intent.terms.length || intent.label) && !match) continue;
-    if (seed && !category && !match && !same && !neighbor && !shared) continue;
+    const signal = rank?.(t, artists);
+    if (
+      seed &&
+      !category &&
+      !match &&
+      !same &&
+      !neighbor &&
+      !shared &&
+      !signal?.together
+    )
+      continue;
     const score =
+      (signal?.score || 0) +
       direct.length * 10 +
       inferred.length * 4 +
       (same ? 8 : 0) +
@@ -205,7 +217,7 @@ export function recommend({
     results.push({
       ...t,
       score,
-      reason,
+      reason: signal ? "Last.fm · " + signal.reason : reason,
       category: category || shared || tags[0] || "Other",
     });
   }

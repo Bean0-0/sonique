@@ -220,7 +220,7 @@ article {
   padding: 20px 24px;
 }
 aside {
-  gap: 16px;
+  gap: 12px;
   padding-block: 16px;
   background: var(--spice-sidebar, var(--surface));
   border-inline-end: 1px solid var(--line);
@@ -561,4 +561,43 @@ footer:has(.status:empty):has(#actions:empty) {
   #track::after {
     display: none;
   }
+}
+
+.lastfm {
+  width: min(460px, 96vw);
+  height: fit-content;
+  max-height: 94vh;
+  overflow: auto;
+}
+.lastfm section {
+  padding: 20px 24px;
+}
+.lastfm label {
+  margin-top: 8px;
+}
+.lastfm input::file-selector-button {
+  background: var(--chip);
+  border: none;
+  border-radius: var(--round);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  padding: 6px 12px;
+  margin-inline-end: 12px;
+  cursor: pointer;
+}
+.lastfm input::file-selector-button:hover {
+  background: var(--hover);
+}
+.lastfm textarea {
+  resize: vertical;
+  font: inherit;
+  color: inherit;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+}
+.lastfm .primary {
+  margin-inline-start: auto;
 }

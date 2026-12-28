@@ -4,5 +4,5 @@
   "preview": "docs/screenshots/suggestions-dark.png",
   "main": "sonique.js",
   "readme": "README.md",
-  "tags": ["playlists", "recommendations", "history"]
+  "tags": ["playlists", "recommendations", "history", "lastfm"]
 }

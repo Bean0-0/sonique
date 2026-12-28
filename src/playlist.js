@@ -69,7 +69,7 @@ function paint(grid, labels) {
 }
 
 function playlistView(
-  { api, history, open, run, current, previews },
+  { api, history, open, run, current, previews, lastfm },
   uri,
   host,
 ) {
@@ -170,6 +170,7 @@ function playlistView(
       ...library,
       existing: tracks,
       source: "Both",
+      rank: lastfm.rank,
       prompt: q("input").value,
       related: new Set(),
     });
@@ -194,12 +195,20 @@ function playlistView(
   }
   function suggest() {
     offset = 0;
-    panel.innerHTML = `<div class="line"><input maxlength="140" placeholder="Mood, activity or artist" aria-label="Filter suggestions"><button class="link" data-next>Show more</button></div><div class="songs"></div><div role="status"></div>`;
+    panel.innerHTML = `<div class="line"><input maxlength="140" placeholder="Mood, activity or artist" aria-label="Filter suggestions"><button class="link" data-lastfm>${lastfm.label}</button><button class="link" data-next>Show more</button></div><div class="songs"></div><div role="status"></div>`;
     q("[role=status]").textContent = library.warnings.join(" · ");
     q("input").oninput = () => {
       offset = 0;
       results();
     };
+    const button = q("[data-lastfm]");
+    button.onclick = () =>
+      lastfm.open(() => {
+        if (!button.isConnected || !live()) return;
+        button.textContent = lastfm.label;
+        offset = 0;
+        results();
+      });
     q("[data-next]").onclick = () => {
       offset += 4;
       results();

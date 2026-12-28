@@ -99,6 +99,7 @@ async function fixture(t) {
   };
   w.HTMLDialogElement.prototype.close = function () {
     this.open = false;
+    this.dispatchEvent(new w.Event("close"));
   };
   w.eval(bundle);
   async function wait(ready) {
@@ -465,4 +466,30 @@ test("switching tracks or starting another session prevents a stale preview time
   await expire();
   assert.equal(commands.length, 2);
   assert.ok(!commands.includes("pause"));
+});
+
+test("Last.fm reranks both views, keeps selection and handles invalid replacements and removal", async (t) => {
+  const { inline, wait, q, click, act, open, calls } = await playlistFixture(t);
+  inline("[data-mode=suggestions]").click();
+  await wait(() => inline("[data-add]"));
+  assert.equal(inline(".songs b").textContent, "Track <3>");
+  inline("[data-lastfm]").click();
+  q("#paste").value = "Artist,Track\n" + "Artist,Track 2\n".repeat(12);
+  await click("[data-import]");
+  await wait(() => !q(".lastfm"));
+  assert.equal(inline(".songs b").textContent, "Track <2>");
+  assert.equal(inline(".reason").textContent, "Last.fm · 12 plays");
+  await act(open);
+  assert.equal(q(".track b").textContent, "Track <2>");
+  await click('[data-uri="spotify:track:2"]');
+  await click("[data-do=lastfm]");
+  q("#paste").value = "not a scrobble file";
+  await click("[data-import]");
+  assert.match(q(".lastfm [role=alert]").textContent, /CSV/);
+  assert.match(q(".lastfm strong").textContent, /12 scrobbles/);
+  await click("[data-remove]");
+  await wait(() => !q(".lastfm"));
+  assert.equal(q(".track b").textContent, "Track <3>");
+  assert.equal(q('[data-uri="spotify:track:2"]').checked, false);
+  assert.equal(calls.length, 0);
 });
