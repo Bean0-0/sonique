@@ -1,0 +1,967 @@
+(() => {
+  // src/ui.css
+  var ui_default = ':host {\n  all: initial;\n  color-scheme: dark;\n}\n* {\n  box-sizing: border-box;\n}\ndialog {\n  width: min(900px, 96vw);\n  height: min(700px, 93vh);\n  max-width: none;\n  max-height: none;\n  padding: 0;\n  border: 1px solid #38383c;\n  background: #161619;\n  color: #f8f8fb;\n  box-shadow: 0 26px 100px #0009;\n  overflow: hidden;\n  border-radius: 18px;\n  font:\n    14px/1.45 "SpotifyMixUI",\n    "Segoe UI",\n    sans-serif;\n  --mint: #9df2c7;\n  --sub: #a7a7b2;\n  --line: #303035;\n}\ndialog[open] {\n  display: flex;\n  flex-direction: column;\n}\ndialog::backdrop {\n  background: #08080ac2;\n  backdrop-filter: blur(5px);\n}\nheader,\nfooter,\n.row,\nnav,\n.title,\n.tabs,\n.art,\n.fill,\n.badge {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\nheader,\nfooter {\n  padding: 14px 22px;\n  justify-content: space-between;\n  flex-shrink: 0;\n  background: #1c1c20;\n}\nheader {\n  border-bottom: 1px solid var(--line);\n}\nfooter {\n  border-top: 1px solid var(--line);\n  min-height: 72px;\n}\nfooter .grow {\n  overflow-wrap: anywhere;\n  max-height: 70px;\n  overflow: auto;\n}\nh1,\nh2,\nh3,\np {\n  margin: 0;\n}\nh1 {\n  font-size: 22px;\n  letter-spacing: -0.8px;\n}\nh2 {\n  font-size: 22px;\n  line-height: 1.25;\n  letter-spacing: -0.55px;\n}\nh3 {\n  font-size: 15px;\n}\n.logo {\n  display: grid;\n  place-items: center;\n  width: 34px;\n  height: 34px;\n  color: #15261e;\n  background: var(--mint);\n  border-radius: 10px;\n}\nnav,\n.tabs {\n  border-radius: 10px;\n  background: #111113;\n  padding: 4px;\n  gap: 3px;\n}\nbutton,\ninput,\nselect {\n  font: inherit;\n  color: inherit;\n  border: none;\n}\nbutton,\nselect,\ninput[type="checkbox"] {\n  cursor: pointer;\n}\nbutton {\n  font-weight: 650;\n  background: #303035;\n  padding: 9px 13px;\n  border-radius: 9px;\n  transition: background 0.13s;\n  color: #f7f7fa;\n}\nbutton:hover:not(:disabled) {\n  background: #46464d;\n}\nbutton:disabled {\n  opacity: 0.43;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--mint);\n  outline-offset: 2px;\n}\nbutton.primary {\n  background: var(--mint);\n  color: #0f241c;\n  padding: 12px 19px;\n  border-radius: 24px;\n}\nbutton.primary:hover:not(:disabled) {\n  background: #c0ffdf;\n}\nnav button,\n.tabs button,\n.ghost,\n.link {\n  background: transparent;\n  color: var(--sub);\n  padding: 7px 14px;\n}\nnav button.active,\n.tabs button.active {\n  background: #343438;\n  color: white;\n}\n.tabs button {\n  font-size: 12px;\n  flex: 1;\n  padding: 7px 4px;\n  white-space: nowrap;\n}\n.ghost {\n  font-size: 21px;\n  padding: 2px 11px;\n}\n.link {\n  font-size: 12px;\n  color: var(--mint);\n  padding: 5px;\n}\nmain {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: 304px minmax(0, 1fr);\n}\naside,\narticle {\n  display: flex;\n  flex-direction: column;\n  gap: 18px;\n  min-width: 0;\n  min-height: 0;\n  padding: 22px;\n  overflow: auto;\n  scrollbar-width: thin;\n}\naside {\n  border-right: 1px solid var(--line);\n  background: #1b1b1f;\n}\narticle {\n  gap: 12px;\n  padding-bottom: 14px;\n}\nsection {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  min-width: 0;\n}\nsection > label,\n.eyebrow {\n  font-size: 11px;\n  letter-spacing: 1.2px;\n  text-transform: uppercase;\n  font-weight: 750;\n  color: #b5b5c0;\n}\ninput:not([type="checkbox"]),\nselect {\n  width: 100%;\n  min-width: 0;\n  padding: 10px 11px;\n  background: #252529;\n  border: 1px solid #39393e;\n  border-radius: 9px;\n}\ninput::placeholder {\n  color: #9e9ea8;\n}\ninput[type="checkbox"] {\n  accent-color: var(--mint);\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  flex-shrink: 0;\n}\nsmall,\n.sub,\n.empty {\n  font-size: 12px;\n  color: var(--sub);\n}\nsmall {\n  display: block;\n}\n.grow {\n  min-width: 0;\n  flex: 1;\n}\n.cut {\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  display: block;\n}\n.row {\n  justify-content: space-between;\n}\n.fill {\n  align-items: flex-start;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.badge {\n  display: inline-flex;\n  border-radius: 20px;\n  padding: 4px 9px;\n  background: #273b34;\n  color: var(--mint);\n  font-weight: 600;\n  font-size: 12px;\n}\n.seed {\n  padding: 10px;\n  border: 1px solid #3b574a;\n  background: linear-gradient(120deg, #243d32, #222b29);\n  border-radius: 12px;\n}\n.art {\n  height: 39px;\n  width: 39px;\n  flex-shrink: 0;\n  background: linear-gradient(140deg, #5e5483, #30413c);\n  border-radius: 5px;\n  justify-content: center;\n  color: #eee;\n  object-fit: cover;\n}\n.track {\n  padding: 8px 6px;\n  border-radius: 7px;\n  cursor: pointer;\n  gap: 11px;\n}\n.track:hover,\n.commit:hover {\n  background: #232329;\n}\n.track b,\n.seed b {\n  font-size: 13px;\n  font-weight: 600;\n}\n.track small,\n.seed small {\n  margin-top: 2px;\n}\n.track .reason {\n  max-width: 34%;\n  text-align: right;\n  font-size: 12px;\n  color: var(--sub);\n}\n.tracks {\n  overflow: auto;\n  min-height: 0;\n  flex: 1;\n  scrollbar-width: thin;\n}\n.group {\n  position: sticky;\n  top: 0;\n  padding: 10px 6px;\n  background: #161619;\n  z-index: 1;\n  color: #d7d7de;\n  font-weight: 600;\n  font-size: 12px;\n  letter-spacing: 0.2px;\n}\n.group span {\n  color: var(--sub);\n  margin-left: 5px;\n}\n.title {\n  justify-content: space-between;\n}\n.title select {\n  width: auto;\n  max-width: 45%;\n  font-size: 12px;\n  padding: 7px;\n}\n.empty {\n  margin: auto;\n  text-align: center;\n  max-width: 310px;\n  line-height: 1.7;\n  padding: 30px 0;\n  font-size: 14px;\n}\n.commit {\n  display: block;\n  width: 100%;\n  text-align: left;\n  background: transparent;\n  position: relative;\n  padding: 10px 10px 10px 28px;\n}\n.commit:before {\n  content: "";\n  position: absolute;\n  top: 16px;\n  left: 9px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--sub);\n}\n.commit:after {\n  content: "";\n  position: absolute;\n  top: 26px;\n  left: 12px;\n  height: calc(100% - 12px);\n  width: 2px;\n  background: #404045;\n}\n.commit:last-child:after {\n  display: none;\n}\n.commit.active {\n  background: #293530;\n}\n.commit.active:before {\n  background: var(--mint);\n}\n.commit small {\n  font-weight: 400;\n}\n.add {\n  color: var(--mint);\n}\n.remove,\n.error {\n  color: #ffaaa4;\n}\n.move {\n  color: #beaafc;\n}\n.status {\n  font-size: 13px;\n}\n.confirm {\n  margin: auto;\n  max-width: 450px;\n  gap: 16px;\n  padding: 24px;\n  text-align: center;\n}\n.confirm p {\n  color: #c1c1cb;\n  overflow-wrap: anywhere;\n}\n.confirm .row {\n  justify-content: center;\n}\n@media (max-width: 700px) {\n  main {\n    grid-template-columns: minmax(0, 1fr);\n    display: block;\n    overflow: auto;\n  }\n  aside,\n  article {\n    overflow: visible;\n    padding: 15px;\n  }\n  aside {\n    gap: 12px;\n  }\n  article {\n    min-height: 200px;\n  }\n  header,\n  footer {\n    padding: 10px;\n  }\n  nav button {\n    padding: 7px 10px;\n  }\n  .tracks {\n    overflow: visible;\n  }\n  .logo {\n    display: none;\n  }\n  footer {\n    font-size: 12px;\n  }\n}\n';
+
+  // src/history.js
+  var equalOrder = (a, b) => a.length === b.length && a.every((t, i) => t.uri === b[i].uri);
+  function diff(before, after) {
+    const positions = /* @__PURE__ */ new Map();
+    before.forEach((t, i) => {
+      if (!positions.has(t.uri)) positions.set(t.uri, []);
+      positions.get(t.uri).push(i);
+    });
+    const used = /* @__PURE__ */ new Set(), common = [], added = [], ends = [], previous = [];
+    for (const [i, t] of after.entries()) {
+      const from = positions.get(t.uri)?.shift();
+      if (from === void 0) {
+        added.push(t);
+        continue;
+      }
+      used.add(from);
+      let l = 0, r = ends.length;
+      while (l < r) {
+        const m = l + r >> 1;
+        if (common[ends[m]].from < from) l = m + 1;
+        else r = m;
+      }
+      previous.push(ends[l - 1]);
+      ends[l] = common.push({ track: t, from, to: i }) - 1;
+    }
+    const kept = /* @__PURE__ */ new Set();
+    for (let i = ends.at(-1); i !== void 0; i = previous[i]) kept.add(i);
+    return {
+      added,
+      removed: before.filter((_, i) => !used.has(i)),
+      moved: common.filter((_, i) => !kept.has(i))
+    };
+  }
+  async function openHistory(user) {
+    if (!user) throw Error("Sign into Spotify to use Sonique.");
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open("crate-v1-" + user, 1);
+      req.onupgradeneeded = () => {
+        const db2 = req.result;
+        db2.createObjectStore("lists", { keyPath: "uri" });
+        db2.createObjectStore("versions", {
+          keyPath: "id",
+          autoIncrement: true
+        }).createIndex("list", "uri");
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    function read(store, query) {
+      return new Promise((resolve, reject) => {
+        const request = query(db.transaction(store).objectStore(store));
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+    function write(work) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(["lists", "versions"], "readwrite");
+        tx.oncomplete = () => resolve();
+        tx.onabort = () => reject(tx.error || Error("History could not be saved."));
+        work(tx.objectStore("lists"), tx.objectStore("versions"));
+      });
+    }
+    return {
+      lists: () => read("lists", (s) => s.getAll()),
+      versions: (uri) => read("versions", (s) => s.index("list").getAll(uri)),
+      setTracking: (uri, tracking) => write((lists) => {
+        const req = lists.get(uri);
+        req.onsuccess = () => {
+          if (req.result) lists.put({ ...req.result, tracking });
+        };
+      }),
+      save: ({ uri, name }, tracks, message = "", manual = false) => write((lists, versions) => {
+        const list = lists.get(uri);
+        const latest = versions.index("list").openCursor(IDBKeyRange.only(uri), "prev");
+        latest.onsuccess = () => {
+          const last = latest.result?.value;
+          const tracking = list.result?.tracking ?? true;
+          lists.put({ uri, name, tracking });
+          if (!manual && last && last.name === name && equalOrder(last.tracks, tracks))
+            return;
+          const snapshot = tracks.map(({ uri: uri2, name: name2, artists }) => ({
+            uri: uri2,
+            name: name2,
+            artists
+          }));
+          versions.add({
+            uri,
+            name,
+            time: Date.now(),
+            message: message || (!last ? "Initial snapshot" : last.name !== name ? "Playlist renamed" : "Playlist changed"),
+            tracks: snapshot
+          });
+        };
+      })
+    };
+  }
+
+  // src/match.js
+  var fold = (s) => String(s ?? "").normalize("NFKD").toLowerCase().replace(new RegExp("\\p{M}", "gu"), "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  var intents = [
+    [
+      "Unwind",
+      "unwind|chill|relax after work|soft mellow songs|wind down|sleepy calm slow music|cozy rainy afternoon|quiet and peaceful|laid back lazy sunday|decompress and rest",
+      "chill mellow acoustic ambient lofi lo-fi soft soul folk relaxing calm downtempo dreamy sleep piano"
+    ],
+    [
+      "Night drive",
+      "late night drive|driving through the city after dark|neon midnight|nighttime cruising|dreamy nocturnal|moody evening|dark atmospheric sound|2am ride",
+      "night midnight dark drive atmospheric synthwave electronic dreamy alternative r&b rnb soul chill trap"
+    ],
+    [
+      "Workout",
+      "gym|go running|lift weights|get pumped|high energy|workout|go hard|training session|hype me up|sprint and cardio|exercise|power through a run",
+      "workout energy power hype rap trap metal rock phonk edm hardstyle dance punk drum-and-bass"
+    ],
+    [
+      "Focus",
+      "focused work|concentration|study music|instrumentals|reading a book|background music|coding|no distractions|getting homework done|deep focus",
+      "instrumental soundtrack piano ambient classical lofi lo-fi jazz study focus minimal electronic"
+    ],
+    [
+      "Dance",
+      "dance all night|party with friends|club bangers|throw a party|rave|festival|dancefloor|upbeat dance music|house party",
+      "dance disco party house techno edm pop club electronic funk reggaeton"
+    ],
+    [
+      "Heartbreak",
+      "heartbroken|sad songs|crying|miss someone|breakup|lonely|melancholy|in my feelings|gloomy|emotional ballads|tears",
+      "sad heartbreak lonely miss tears emo melancholy ballad indie acoustic soul blues"
+    ],
+    [
+      "Romance",
+      "love songs|romantic|date night|falling in love|love story|crush|slow dance|wedding",
+      "love romantic heart kiss soul r&b rnb ballad acoustic"
+    ],
+    [
+      "Sunshine",
+      "happy upbeat|sunny beach day|good vibes|summer vacation|feel good|bright morning|cheer me up|positive energy|sunshine|poolside",
+      "happy sunshine summer pop upbeat funk tropical reggae latin afrobeats dance"
+    ],
+    [
+      "Road trip",
+      "road trip|sing along|driving on the highway|windows down|long car ride|open road|travel mix",
+      "road drive highway rock country pop indie folk americana"
+    ],
+    [
+      "Heavy",
+      "angry|heavy guitars|headbanging|rage|aggressive loud|mosh pit|distorted guitars",
+      "metal rock hardcore punk grunge metalcore heavy"
+    ],
+    [
+      "Throwbacks",
+      "throwback|old school|nostalgic|retro|childhood memories|oldies|classics",
+      "classic oldies retro disco throwback 70s 80s 90s 2000s"
+    ]
+  ];
+  var words = (s) => fold(s).split(" ").filter(
+    (w) => w.length > 1 && !/^(my|me|with|for|the|and|some|playlist|mix|music|tracks?|songs?|from|make|give|add|play|like[ds]?|recent|something|that|more|want|when|can|you|please|new|to|of|in|at|on|it|by|only|clean|\d{1,2})$/.test(
+      w
+    )
+  );
+  function features(text) {
+    const v = /* @__PURE__ */ new Map();
+    for (const word of words(text)) {
+      v.set(word, 2);
+      const padded = "^" + word + "$";
+      for (let i = 0; i < padded.length - 2; i++)
+        v.set("#" + padded.slice(i, i + 3), 0.65);
+    }
+    const norm = Math.hypot(...v.values()) || 1;
+    for (const [k, n] of v) v.set(k, n / norm);
+    return v;
+  }
+  var examples = intents.flatMap(
+    ([label, phrases, tags]) => phrases.split("|").map((p) => ({ label, tags, vector: features(p) }))
+  );
+  function interpret(prompt) {
+    const cleanPattern = /\b(clean|no explicit|without explicit)\b/i;
+    const description = prompt.replace(cleanPattern, "");
+    const query = features(description);
+    const ranked = examples.map(({ label, tags, vector }) => {
+      let score = 0;
+      for (const [k, n] of vector) score += n * (query.get(k) || 0);
+      return { label, tags, score };
+    }).sort((a, b) => b.score - a.score);
+    const votes = /* @__PURE__ */ new Map();
+    for (const item of ranked.slice(0, 5)) {
+      if (item.score < 0.26) continue;
+      const prior = votes.get(item.label)?.score || 0;
+      votes.set(item.label, { ...item, score: prior + item.score ** 2 });
+    }
+    const best = [...votes.values()].sort((a, b) => b.score - a.score)[0];
+    const limit = prompt.match(
+      /\b(\d{1,2})\b(?:\s+[a-z-]+){0,4}\s+(?:songs?|tracks?)\b/i
+    );
+    return {
+      label: best?.label,
+      terms: words(description),
+      expanded: best?.tags.split(" ").map(fold) || [],
+      clean: cleanPattern.test(prompt),
+      limit: limit ? Math.max(1, Number(limit[1])) : 30
+    };
+  }
+  function categories(track2, index) {
+    return index.get(track2.uri) || [];
+  }
+  function seedCategories(seed, pool, index, related) {
+    const exact = categories(seed, index);
+    if (exact.length) return exact;
+    const artists = new Set(seed.artists.map(fold)), weights = /* @__PURE__ */ new Map();
+    for (const t of pool) {
+      const weight = t.artists.some((a) => artists.has(fold(a))) ? 4 : t.artists.some((a) => related.has(fold(a))) ? 1 : 0;
+      if (weight)
+        for (const tag of categories(t, index))
+          weights.set(tag, (weights.get(tag) || 0) + weight);
+    }
+    return [...weights].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([tag]) => tag);
+  }
+  function recommend({
+    pool,
+    existing,
+    seed,
+    related,
+    index,
+    prompt,
+    category,
+    source
+  }) {
+    const intent = interpret(prompt);
+    const known = new Set(existing.map((t) => t.uri));
+    const anchors = seed ? [seed] : existing;
+    const artists = new Set(anchors.flatMap((t) => t.artists.map(fold)));
+    const counts = /* @__PURE__ */ new Map();
+    for (const t of anchors)
+      for (const c of categories(t, index))
+        counts.set(c, (counts.get(c) || 0) + 1);
+    const affinity = seed ? seedCategories(seed, pool, index, related) : [...counts].sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]);
+    const results = [];
+    for (const t of pool) {
+      if (known.has(t.uri) || intent.clean && t.explicit) continue;
+      if (source !== "Both" && !t.sources.includes(source)) continue;
+      const tags = categories(t, index);
+      if (category && !tags.includes(category)) continue;
+      const same = t.artists.find((a) => artists.has(fold(a)));
+      const neighbor = t.artists.find((a) => related.has(fold(a)));
+      const shared = tags.find((c) => affinity.includes(c));
+      const haystack = " " + fold([t.name, t.album, ...t.artists, ...tags].join(" ")) + " ";
+      const hits = (terms) => terms.filter((term) => haystack.includes(" " + term + " "));
+      const direct = hits(intent.terms);
+      const inferred = hits(intent.expanded);
+      const match = direct.length + inferred.length;
+      if ((intent.terms.length || intent.label) && !match) continue;
+      if (seed && !category && !match && !same && !neighbor && !shared) continue;
+      const score = direct.length * 10 + inferred.length * 4 + (same ? 8 : 0) + (neighbor ? 6 : 0) + (shared ? 4 : 0) + (t.sources.length > 1 ? 2 : 0);
+      const reason = direct[0] || inferred[0] || same && (seed ? "Same artist" : "Artist in playlist") || neighbor && "Related artist" || shared || t.sources.join(" + ");
+      results.push({
+        ...t,
+        score,
+        reason,
+        category: category || shared || tags[0] || "Other"
+      });
+    }
+    results.sort((a, b) => b.score - a.score);
+    const pinned = seed && !known.has(seed.uri) && !(intent.clean && seed.explicit) ? [
+      {
+        ...seed,
+        category: "Seed song",
+        sources: ["Seed song"],
+        reason: "Seed song"
+      }
+    ] : [];
+    return {
+      intent,
+      affinity,
+      tracks: [
+        ...pinned,
+        ...results.filter((t) => t.uri !== seed?.uri).slice(0, intent.limit - pinned.length)
+      ]
+    };
+  }
+
+  // src/spotify.js
+  var isTrack = (uri) => /^spotify:track:[a-zA-Z0-9]+$/.test(uri);
+  var isList = (uri) => /^spotify:playlist:[a-zA-Z0-9]+$/.test(uri);
+  var wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  function track(row) {
+    const t = row.track ?? row;
+    const url = t.album?.images?.[0]?.url ?? t.albumOfTrack?.coverArt?.sources?.[0]?.url ?? "";
+    const artists = t.artists?.items ?? t.artists ?? [
+      ...t.firstArtist?.items || [],
+      ...t.otherArtists?.items || []
+    ];
+    return {
+      uri: t.uri,
+      name: t.name || t.uri,
+      artists: artists.map((a) => a.profile?.name ?? a.name).filter(Boolean),
+      album: t.album?.name ?? t.albumOfTrack?.name ?? "",
+      image: url.replace(/^spotify:image:/, "https://i.scdn.co/image/"),
+      explicit: t.isExplicit ?? t.contentRating?.label === "EXPLICIT"
+    };
+  }
+  function spotify(S) {
+    const P = S.Platform, api = P.PlaylistAPI, lib = P.LibraryAPI;
+    async function playlists() {
+      const root = await P.RootlistAPI.getContents();
+      const flatten = (rows) => rows.flatMap(
+        (t) => t.type === "folder" ? flatten(t.items || []) : isList(t.uri) ? [t] : []
+      );
+      return flatten(root.items).sort(
+        (a, b) => Number(!!b.isOwnedBySelf) - Number(!!a.isOwnedBySelf) || a.name.localeCompare(b.name)
+      );
+    }
+    async function contents(uri) {
+      const { items, totalLength } = await api.getContents(uri, {
+        limit: 1e5,
+        offset: 0
+      });
+      if (!Array.isArray(items) || items.length !== totalLength || items.some((t) => !t.uri))
+        throw Error(
+          "Spotify returned an incomplete playlist. Try again after it loads."
+        );
+      return items.map(track);
+    }
+    async function seedInfo(uri, pool) {
+      let seed = pool.find((t) => t.uri === uri), related = [];
+      try {
+        const gql = S.GraphQL;
+        const t = (await gql.Request(gql.Definitions.getTrack, { uri })).data?.trackUnion;
+        if (t?.uri && t.name) {
+          seed = track(t);
+          const artist = t.firstArtist?.items?.[0];
+          related = artist?.relatedContent?.relatedArtists?.items || [];
+          if (!related.length && artist?.uri && gql.Definitions.queryArtistRelated) {
+            const r = await gql.Request(gql.Definitions.queryArtistRelated, {
+              uri: artist.uri,
+              offset: 0,
+              limit: 20
+            });
+            related = r.data?.artistUnion?.relatedContent?.relatedArtists?.items || [];
+          }
+        }
+      } catch {
+      }
+      if (!seed && S.Player.data?.item?.uri === uri)
+        seed = track(S.Player.data.item);
+      if (!seed)
+        throw Error("Spotify couldn't load that track. Try another song.");
+      return {
+        seed,
+        related: new Set(
+          related.map((x) => fold(x.profile?.name)).filter(Boolean)
+        )
+      };
+    }
+    async function library() {
+      const warnings = [], rows = /* @__PURE__ */ new Map(), index = /* @__PURE__ */ new Map();
+      const [likes, plays, groups] = await Promise.allSettled([
+        lib.getTracks({ limit: 5e3, offset: 0 }),
+        Promise.resolve().then(() => P.PlayHistoryAPI.getContents()),
+        Promise.resolve().then(() => lib.getTracksFilterTags())
+      ]);
+      function collect(response, source) {
+        if (!response.value?.items) {
+          warnings.push(source + " unavailable");
+          return;
+        }
+        for (const row of response.value.items) {
+          if (!isTrack(row.uri) || row.isPlayable === false) continue;
+          if (!rows.has(row.uri))
+            rows.set(row.uri, { ...track(row), sources: [] });
+          const entry = rows.get(row.uri);
+          if (!entry.sources.includes(source)) entry.sources.push(source);
+        }
+      }
+      collect(likes, "Liked Songs");
+      collect(plays, "Recent plays");
+      if (likes.value?.totalLength > likes.value.items.length)
+        warnings.push("Using the first 5,000 likes");
+      const tags = Array.isArray(groups.value) ? groups.value.filter((t) => t.filter && t.name) : [];
+      const lists = [];
+      for (let i = 0; i < tags.length; i += 3) {
+        const batch = await Promise.allSettled(
+          tags.slice(i, i + 3).map((t) => lib.getTracks({ filters: [t.filter], limit: 5e3 }))
+        );
+        lists.push(...batch);
+      }
+      if (!tags.length || lists.some((x) => x.status === "rejected"))
+        warnings.push("Some Liked Songs categories unavailable");
+      lists.forEach(({ value }, i) => {
+        for (const item of value?.items || []) {
+          if (!index.has(item.uri)) index.set(item.uri, []);
+          index.get(item.uri).push(tags[i].name);
+        }
+      });
+      return { pool: [...rows.values()], index, warnings };
+    }
+    async function create(name) {
+      const result = await P.RootlistAPI.createPlaylist(name, {
+        before: "start"
+      });
+      const uri = typeof result === "string" ? result : result?.uri;
+      if (!isList(uri) || result?.success === false)
+        throw Error(
+          "Couldn't confirm playlist creation. Check your library before retrying."
+        );
+      return { uri, name, isOwnedBySelf: true, canAdd: true };
+    }
+    async function append(list, baseline, tracks) {
+      const expected = [...baseline, ...tracks];
+      for (let i = 0; i < tracks.length; i += 100) {
+        const chunk = tracks.slice(i, i + 100).map((t) => t.uri);
+        const result = await api.add(list.uri, chunk, { after: "end" });
+        if (result?.success === false)
+          throw Error("Spotify declined a batch of songs.");
+      }
+      for (const delay of [0, 350, 1200, 2200]) {
+        if (delay) await wait(delay);
+        const now = await contents(list.uri);
+        if (equalOrder(expected, now)) return now;
+      }
+      throw Error("The saved track order or count differs from the preview.");
+    }
+    return {
+      playlists,
+      contents,
+      seedInfo,
+      library,
+      create,
+      append,
+      metadata: (uri) => api.getMetadata(uri),
+      copy: (data) => P.ClipboardAPI.copy(data),
+      navigate: (uri) => P.History.push("/" + uri.split(":").slice(1).join("/"))
+    };
+  }
+
+  // src/main.js
+  var logo = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 8v8M18 8c0 6-12 3-12 8"/></svg>';
+  var esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  var option = (value, label, current) => '<option value="' + esc(value) + '" ' + (value === current ? "selected" : "") + ">" + esc(label) + "</option>";
+  var stamp = (t) => new Date(t).toLocaleString(void 0, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+  var where = (uri) => isList(uri) ? uri : "";
+  var plural = (n) => n + " song" + (n === 1 ? "" : "s");
+  var art = (t) => /^https:\/\/(?:i|image-cdn)\.scdn\.co\//.test(t.image) ? '<img alt="" class="art" loading="lazy" src="' + esc(t.image) + '">' : '<span class="art">\u266A</span>';
+  var title = (t) => '<span class="grow"><b class="cut">' + esc(t.name) + '</b><small class="cut">' + esc(t.artists.join(", ")) + "</small></span>";
+  async function start(S) {
+    const api = spotify(S), history = await openHistory(S.Platform.username);
+    const host = document.createElement("div");
+    host.id = "sonique-extension";
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = "<style>" + ui_default + '</style><dialog aria-label="Sonique playlist tools"></dialog>';
+    document.body.append(host);
+    const $ = (s) => root.querySelector(s);
+    const dialog = $("dialog");
+    let session, busy = false, watching = false;
+    const current = () => where(
+      "spotify:playlist:" + (S.Platform.History.location.pathname.match(
+        /^\/playlist\/([a-zA-Z0-9]+)/
+      )?.[1] || "")
+    );
+    const active = () => isTrack(S.Player.data?.item?.uri) ? S.Player.data.item.uri : "";
+    function notify(error) {
+      S.showNotification("Sonique \xB7 " + error.message, true);
+    }
+    async function watch() {
+      if (busy || watching) return;
+      watching = true;
+      try {
+        for (const list of await history.lists()) {
+          if (busy) break;
+          if (!list.tracking) continue;
+          try {
+            const metadata = await api.metadata(list.uri);
+            const tracks = await api.contents(list.uri);
+            if (!busy)
+              await history.save({ ...list, name: metadata.name }, tracks);
+          } catch (e) {
+            console.warn("Sonique couldn't refresh a tracked playlist.", e.name);
+          }
+        }
+      } catch (e) {
+        notify(e);
+      } finally {
+        watching = false;
+      }
+    }
+    setTimeout(watch, 8e3);
+    setInterval(watch, 12e4);
+    function shell(s) {
+      dialog.innerHTML = `<header><div class="row"><div class="logo">${logo}</div><h1>Sonique</h1></div>
+      <nav>${["Build", "History"].map((x) => `<button data-tab="${x}" class="${s.tab === x ? "active" : ""}">${x}</button>`).join("")}</nav>
+      <button class="ghost" data-do="close" aria-label="Close">\xD7</button></header>
+      <main><aside></aside><article></article></main><footer><div class="grow status" role="status"></div><div id="actions"></div></footer>`;
+    }
+    function status(msg, error = false) {
+      $(".status").textContent = msg;
+      $(".status").classList.toggle("error", error);
+    }
+    function question(heading, body, action, confirm) {
+      $("main").innerHTML = `<section style="grid-column:1/-1" class="confirm"><h2>${esc(heading)}</h2><p>${esc(body)}</p>
+    <div class="row"><button data-do="back">Cancel</button><button class="primary" data-do="${action}">${esc(confirm)}</button></div></section>`;
+      $("#actions").innerHTML = "";
+      status("");
+    }
+    async function run(work) {
+      if (busy) return;
+      busy = true;
+      dialog.inert = true;
+      try {
+        await work();
+      } catch (e) {
+        status(
+          e?.message || "Spotify could not finish that action. Try again.",
+          true
+        );
+        if (!$("aside")?.children.length)
+          $("#actions").innerHTML = '<button data-do="back">Go back</button>';
+      } finally {
+        busy = false;
+        dialog.inert = false;
+      }
+    }
+    function open({ tab = "Build", uri = current(), seedUri = "" } = {}) {
+      if (busy) return;
+      const s = session = {
+        tab,
+        uri,
+        seedUri,
+        seed: null,
+        related: /* @__PURE__ */ new Set(),
+        name: "",
+        prompt: "",
+        category: "",
+        source: "Both",
+        group: "Category",
+        library: null,
+        lists: [],
+        saved: [],
+        tracks: [],
+        versions: [],
+        compare: "Previous",
+        view: "Changes"
+      };
+      shell(s);
+      if (!dialog.open) dialog.showModal();
+      run(async () => {
+        status("Loading playlists\u2026");
+        s.saved = await history.lists();
+        try {
+          s.lists = await api.playlists();
+        } catch (e) {
+          if (!s.saved.length && !uri) throw e;
+        }
+        if (uri && !s.lists.some((t) => t.uri === uri)) {
+          try {
+            s.lists.unshift(await api.metadata(uri));
+          } catch {
+          }
+        }
+        await load(s);
+      });
+    }
+    async function load(s) {
+      shell(s);
+      status(
+        "Loading " + (s.tab === "Build" ? "songs and categories" : "history") + "\u2026"
+      );
+      s.saved = await history.lists();
+      if (s.tab === "History" && !s.uri) s.uri = s.saved.at(-1)?.uri || "";
+      s.list = s.lists.find((t) => t.uri === s.uri);
+      s.archived = s.saved.find((t) => t.uri === s.uri);
+      s.tracks = [];
+      s.unavailable = false;
+      if (s.uri) {
+        try {
+          if (!s.list) s.list = await api.metadata(s.uri);
+          s.tracks = await api.contents(s.uri);
+        } catch (e) {
+          s.unavailable = true;
+          if (!s.archived) {
+            s.uri = "";
+            s.list = null;
+            s.versions = [];
+            s.unavailable = false;
+            render(s);
+            throw e;
+          }
+        }
+      }
+      if (s.tab === "Build") {
+        s.library ??= await api.library();
+        if (s.seedUri && !s.seed) {
+          try {
+            Object.assign(s, await api.seedInfo(s.seedUri, s.library.pool));
+            s.seedTags = seedCategories(
+              s.seed,
+              s.library.pool,
+              s.library.index,
+              s.related
+            );
+            if (!s.name)
+              s.name = ((s.seedTags[0] || s.seed.artists[0] || s.seed.name) + " mix").slice(0, 100);
+          } catch (e) {
+            s.seedUri = "";
+            render(s);
+            throw e;
+          }
+        }
+      } else if (s.uri) {
+        if (!s.unavailable && s.archived?.tracking !== false)
+          await history.save(s.list, s.tracks);
+        s.versions = await history.versions(s.uri);
+        s.version = s.versions.length - 1;
+        s.archived = (await history.lists()).find((t) => t.uri === s.uri);
+      } else s.versions = [];
+      render(s);
+    }
+    function render(s) {
+      shell(s);
+      const build = s.tab === "Build";
+      const lists = [
+        ...s.lists,
+        ...s.saved.filter((a) => !s.lists.some((t) => t.uri === a.uri))
+      ];
+      const select = `<section><label for="dest">${build ? "Destination" : "Playlist"}</label>
+      <select id="dest">${option("", build ? "+  New playlist" : "Choose a playlist", s.uri)}
+      ${lists.map((t) => option(t.uri, t.name + (t.canAdd === false ? " \xB7 read only" : ""), s.uri)).join("")}</select>
+      ${build && !s.uri ? `<input id="name" maxlength="100" aria-label="Playlist name" placeholder="Name your playlist" value="${esc(s.name)}">` : ""}</section>`;
+      if (!build) return timeline(s, select);
+      if (!s.library) {
+        status("Library unavailable. Close and reopen Sonique.", true);
+        return;
+      }
+      const seed = s.seed;
+      const tags = Array.from(
+        new Set([...s.library.index.values()].flat())
+      ).sort();
+      $("aside").innerHTML = select + `<section><label>Seed song</label>
+      ${seed ? `<div class="row seed">${art(seed)}${title(seed)}<button class="ghost" data-do="clear" aria-label="Clear seed">\xD7</button></div>
+      <div class="fill">${s.seedTags.map((c) => `<button class="badge" data-tag="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+      <small>${s.related.size ? s.related.size + " related artists \xB7 " : ""}${categories(seed, s.library.index).length ? "Categories from Liked Songs" : s.seedTags.length ? "Categories suggested from similar artists" : "Showing artist matches"}</small>` : `<button data-do="playing" ${active() ? "" : "disabled"}>Use current song</button><small>Or right-click a track and choose \u201CBuild with Sonique\u201D.</small>`}</section>
+      <section><label>Pull from</label><div class="tabs">${["Both", "Liked Songs", "Recent plays"].map((x) => `<button data-source="${x}" class="${s.source === x ? "active" : ""}">${x}</button>`).join("")}</div></section>
+      <section><label for="prompt">Local AI \xB7 describe the mix</label><input id="prompt" maxlength="140" placeholder="10 songs for a late night drive" value="${esc(s.prompt)}">
+      <div class="fill">${["Gym", "Focus", "Unwind"].map((x) => `<button class="badge" data-prompt="${x}">${x}</button>`).join("")}</div>
+      <small id="intent"></small></section>
+      <section><label for="category">Liked Songs category</label><select id="category">${option("", "All categories", s.category)}${tags.map((t) => option(t, t, s.category)).join("")}</select></section>`;
+      suggest(s);
+    }
+    function suggest(s) {
+      const { tracks, intent } = recommend({
+        ...s,
+        ...s.library,
+        existing: s.tracks
+      });
+      s.proposals = tracks;
+      s.checked = new Set(tracks.map((t) => t.uri));
+      $("#intent").textContent = [
+        intent.label || (s.prompt ? "Keyword search" : "Try a mood, activity or artist"),
+        intent.clean ? "Clean only" : "",
+        ...s.library.warnings
+      ].filter(Boolean).join(" \xB7 ");
+      drawSongs(s);
+    }
+    function drawSongs(s) {
+      const groups = Map.groupBy ? Map.groupBy(s.proposals, key) : s.proposals.reduce(
+        (m, t) => m.set(key(t), [...m.get(key(t)) || [], t]),
+        /* @__PURE__ */ new Map()
+      );
+      function key(t) {
+        return s.group === "Artist" ? t.artists[0] || "Unknown artist" : s.group === "Source" ? t.sources.join(" + ") : t.category;
+      }
+      s.groups = [...groups.values()];
+      $("article").innerHTML = `<div class="title"><h2>Suggestions</h2><select aria-label="Group by" id="group">${["Category", "Artist", "Source"].map((x) => option(x, "Group by " + x.toLowerCase(), s.group)).join("")}</select></div>
+      <div class="row"><small>${plural(s.proposals.length)} \xB7 Already in playlist excluded</small><button class="link" data-do="all">${s.checked.size ? "Clear all" : "Select all"}</button></div>
+      ${s.proposals.length ? `<div class="tracks">${[...groups].map(
+        ([group, tracks], i) => `<div class="group row"><div class="cut">${esc(group)}<span>${tracks.length}</span></div><button class="link" data-group="${i}">${tracks.every((t) => s.checked.has(t.uri)) ? "Clear" : "Select"}</button></div>
+        ${tracks.map((t) => `<label class="row track"><input type="checkbox" data-uri="${esc(t.uri)}" ${s.checked.has(t.uri) ? "checked" : ""}>${art(t)}${title(t)}<span class="reason cut">${esc(t.reason)}</span></label>`).join("")}`
+      ).join("")}</div>` : '<div class="empty">No new matches. Try another category, a different prompt, or both sources.</div>'}`;
+      updateFooter(s);
+    }
+    function updateFooter(s) {
+      const blocked = s.unavailable || s.list?.canAdd === false;
+      status(
+        blocked ? "This playlist is unavailable or read only. Choose a different destination." : plural(s.checked.size) + " selected \xB7 " + (s.uri ? "Append only" : s.name.trim() ? "New playlist" : "Name your playlist to continue"),
+        blocked
+      );
+      $("#actions").innerHTML = `<button class="primary" data-do="review" ${blocked || !s.checked.size || !s.uri && !s.name.trim() ? "disabled" : ""}>Review ${s.checked.size} \u2192</button>`;
+    }
+    function timeline(s, select) {
+      const v = s.versions[s.version];
+      $("aside").innerHTML = select + (s.uri ? `<section><label class="row"><span>Auto snapshots</span><input id="track" type="checkbox" ${s.archived?.tracking ? "checked" : ""}></label>
+      <small>Checks every 2 minutes while Spotify is open. Stored on this device.</small></section>
+      <section><label for="message">Save a checkpoint</label><input id="message" maxlength="100" placeholder="What changed?" ${s.unavailable ? "disabled" : ""}><button data-do="save" ${s.unavailable ? "disabled" : ""}>Save current version</button></section>
+      <section><label>${s.versions.length} versions</label><div>${s.versions.map(
+        (c, i) => `<button class="commit ${i === s.version ? "active" : ""}" data-version="${i}"><span class="cut">${esc(c.message)}</span><small>${stamp(c.time)} \xB7 ${c.tracks.length}</small></button>`
+      ).reverse().join("")}</div></section>` : "");
+      if (!v || !s.uri) {
+        $("article").innerHTML = '<div class="empty">Choose a playlist to start its history. Sonique saves the first snapshot when you open it here.</div>';
+        return;
+      }
+      const base = s.compare === "Latest" ? s.versions.at(-1) : s.versions[s.version - 1];
+      const d = diff(base?.tracks || [], v.tracks);
+      function line(t, action, tone) {
+        return `<div class="row track" data-open="${esc(t.uri)}"><span class="${tone}">${action}</span>${title(t)}</div>`;
+      }
+      const changes = d.added.map((t) => line(t, "+", "add")).join("") + d.removed.map((t) => line(t, "\u2212", "remove")).join("") + d.moved.map(
+        ({ track: track2, from, to }) => line(track2, from + 1 + " \u2192 " + (to + 1), "move")
+      ).join("");
+      $("article").innerHTML = `<div class="eyebrow">Version ${s.version + 1} \xB7 ${stamp(v.time)}</div><h2 class="cut">${esc(v.message)}</h2><p class="sub cut">${esc(v.name)} \xB7 ${plural(v.tracks.length)}</p>
+      <div class="title"><div class="tabs">${["Changes", "Songs"].map((view) => `<button data-view="${view}" class="${s.view === view ? "active" : ""}">${view}</button>`).join("")}</div>
+      ${s.view === "Changes" ? `<select aria-label="Compare with" id="compare">${["Previous", "Latest"].map((x) => option(x, "vs " + x.toLowerCase(), s.compare)).join("")}</select>` : ""}</div>
+      ${s.view === "Changes" ? `<div class="fill"><span class="add">+${d.added.length} added</span><span class="remove">\u2212${d.removed.length} removed</span><span class="move">\u2195 ${d.moved.length} moved</span></div>` : ""}
+      <div class="tracks">${s.view === "Changes" ? changes || '<div class="empty">No track changes.</div>' : v.tracks.map((t, i) => line(t, i + 1, "sub")).join("")}</div>`;
+      status(
+        s.unavailable ? "Playlist unavailable \xB7 showing saved history" : "Restoring creates a separate playlist."
+      );
+      $("#actions").innerHTML = `<div class="row"><button data-do="export">Copy Git history</button><button class="primary" data-do="restore">Restore as copy</button></div>`;
+    }
+    async function apply(s, restore) {
+      const version = s.versions[s.version];
+      const tracks = restore ? version.tracks : s.proposals.filter((t) => s.checked.has(t.uri));
+      const name = restore ? version.name.slice(0, 80) + " \xB7 version " + (s.version + 1) : s.name.trim();
+      let list = restore ? null : s.list, baseline = [];
+      const creating = !list;
+      status("Checking playlist\u2026");
+      if (list) {
+        if (list.uri !== s.uri || list.canAdd === false || s.unavailable)
+          throw Error("Choose an editable playlist.");
+        baseline = await api.contents(list.uri);
+        if (!equalOrder(baseline, s.tracks)) {
+          await load(s);
+          throw Error(
+            "Playlist changed. Review the refreshed suggestions before adding."
+          );
+        }
+        await history.save(list, baseline, "Before Sonique update");
+      } else {
+        list = await api.create(name);
+        s.lists.unshift(list);
+      }
+      s.uri = list.uri;
+      status("Saving " + plural(tracks.length) + "\u2026");
+      try {
+        if (creating) {
+          baseline = await api.contents(list.uri);
+          if (baseline.length) throw Error("Expected an empty playlist.");
+          await history.save(list, baseline, "Playlist created");
+        }
+        const after = await api.append(list, baseline, tracks);
+        await history.save(
+          list,
+          after,
+          restore ? "Restored version " + (s.version + 1) : "Added " + plural(tracks.length) + (s.prompt ? " \xB7 " + s.prompt : "")
+        );
+      } catch (e) {
+        try {
+          await history.save(
+            list,
+            await api.contents(list.uri),
+            "Unverified update"
+          );
+        } catch {
+        }
+        question(
+          "Check your playlist",
+          "Some songs may already have been saved. " + (e.message || "Spotify did not confirm the update."),
+          "visit",
+          "Open playlist"
+        );
+        return;
+      }
+      shell(s);
+      $("main").innerHTML = `<section class="confirm" style="grid-column:1/-1"><h2>${restore ? "Copy restored" : plural(tracks.length) + " added"}</h2><p>${esc(list.name)}</p><div class="row"><button data-tab="History">View history</button><button class="primary" data-do="visit">Open playlist</button></div></section>`;
+      status("Saved and verified in Spotify.");
+    }
+    dialog.addEventListener("cancel", (e) => {
+      if (busy) e.preventDefault();
+    });
+    dialog.addEventListener("input", ({ target: t }) => {
+      const s = session;
+      if (t.id === "prompt") {
+        s.prompt = t.value;
+        suggest(s);
+      }
+      if (t.id === "name") {
+        s.name = t.value;
+        updateFooter(s);
+      }
+    });
+    dialog.addEventListener("change", ({ target: t }) => {
+      const s = session;
+      if (t.id === "dest") {
+        s.uri = t.value;
+        run(() => load(s));
+      }
+      if (t.id === "group") {
+        s.group = t.value;
+        drawSongs(s);
+      }
+      if (t.id === "category") {
+        s.category = t.value;
+        suggest(s);
+      }
+      if (t.id === "compare") {
+        s.compare = t.value;
+        render(s);
+      }
+      if (t.id === "track")
+        run(async () => {
+          await history.setTracking(s.uri, t.checked);
+          await load(s);
+        });
+      if (t.dataset.uri) {
+        if (t.checked) s.checked.add(t.dataset.uri);
+        else s.checked.delete(t.dataset.uri);
+        updateFooter(s);
+        $("[data-do=all]").textContent = s.checked.size ? "Clear all" : "Select all";
+        root.querySelectorAll("[data-group]").forEach((b) => {
+          b.textContent = s.groups[b.dataset.group].every(
+            (t2) => s.checked.has(t2.uri)
+          ) ? "Clear" : "Select";
+        });
+      }
+    });
+    dialog.addEventListener("click", (event) => {
+      const el = event.target.closest("button,[data-open]");
+      if (!el || busy) return;
+      const s = session, d = el.dataset;
+      if (d.do === "close") return dialog.close();
+      if (d.open || d.do === "visit") {
+        dialog.close();
+        api.navigate(d.open || s.uri);
+        return;
+      }
+      const pos = $(".tracks")?.scrollTop;
+      if (d.group || d.do === "all") {
+        const group = d.group ? s.groups[d.group] : s.proposals;
+        const clear = d.group ? group.every((t) => s.checked.has(t.uri)) : !!s.checked.size;
+        for (const t of group)
+          if (clear) s.checked.delete(t.uri);
+          else s.checked.add(t.uri);
+        drawSongs(s);
+        if ($(".tracks")) $(".tracks").scrollTop = pos;
+        return;
+      }
+      run(async () => {
+        if (d.tab) {
+          s.tab = d.tab;
+          s.library = null;
+          return load(s);
+        }
+        if (d.source || d.prompt || d.tag || d.do === "clear") {
+          if (d.source) s.source = d.source;
+          if (d.prompt) s.prompt = d.prompt;
+          if (d.tag) s.category = d.tag;
+          if (d.do === "clear")
+            Object.assign(s, {
+              seed: null,
+              seedUri: "",
+              related: /* @__PURE__ */ new Set(),
+              category: ""
+            });
+          return render(s);
+        }
+        if (d.do === "playing") {
+          s.seedUri = active();
+          return load(s);
+        }
+        if (d.version || d.view) {
+          const scroll = $("aside").scrollTop;
+          if (d.version) s.version = Number(d.version);
+          if (d.view) s.view = d.view;
+          render(s);
+          $("aside").scrollTop = scroll;
+          return;
+        }
+        if (d.do === "save") {
+          await history.save(
+            s.list,
+            await api.contents(s.uri),
+            $("#message").value.trim() || "Checkpoint",
+            true
+          );
+          return load(s);
+        }
+        if (d.do === "export") {
+          await api.copy(
+            JSON.stringify({ format: "sonique-v1", versions: s.versions })
+          );
+          status("Copied snapshots. Run the Git export script to import them.");
+        }
+        if (d.do === "restore") {
+          const v = s.versions[s.version];
+          if (v.tracks.some(
+            (t) => !isTrack(t.uri) && !/^spotify:episode:[a-zA-Z0-9]+$/.test(t.uri)
+          ))
+            throw Error(
+              "This version includes local or unsupported items. Copy Git history to preserve the complete list."
+            );
+          question(
+            "Restore as a new playlist?",
+            plural(v.tracks.length) + " from " + stamp(v.time) + ". Your original playlist stays intact. Spotify\u2019s default visibility applies.",
+            "fork",
+            "Create copy"
+          );
+        }
+        if (d.do === "review") {
+          s.previousSelection = [...s.checked];
+          const count = plural(s.checked.size);
+          question(
+            s.uri ? "Add " + count + "?" : "Create your playlist?",
+            s.uri ? "Append to \u201C" + s.list.name + "\u201D. Existing songs will stay in order." : "Create \u201C" + s.name.trim() + "\u201D with " + count + ". Spotify\u2019s default playlist visibility applies.",
+            "apply",
+            s.uri ? "Add songs" : "Create playlist"
+          );
+        }
+        if (d.do === "back") {
+          if (!s.proposals || s.tab === "History" || s.uri !== (s.list?.uri || ""))
+            return load(s);
+          render(s);
+          s.checked = new Set(s.previousSelection || s.checked);
+          drawSongs(s);
+        }
+        if (d.do === "apply" || d.do === "fork") return apply(s, d.do === "fork");
+      });
+    });
+    const button = new S.Topbar.Button(
+      "Sonique \xB7 playlist builder & history",
+      logo,
+      () => open()
+    );
+    button.element?.setAttribute("aria-label", "Sonique");
+    new S.Menu.Item("Sonique", false, () => open(), logo).register();
+    new S.ContextMenu.Item(
+      "Build with Sonique",
+      ([seedUri]) => open({ seedUri, uri: "" }),
+      (uris) => uris.length === 1 && isTrack(uris[0]),
+      logo
+    ).register();
+    new S.ContextMenu.Item(
+      "Sonique \xB7 playlist history",
+      ([uri]) => open({ uri, tab: "History" }),
+      (uris) => uris.length === 1 && isList(uris[0]),
+      logo
+    ).register();
+  }
+  (function boot() {
+    const S = window.Spicetify;
+    if (!S?.Platform?.PlaylistAPI || !S.Platform.username || !S.Player || !S.Topbar?.Button || !S.Menu?.Item || !S.ContextMenu?.Item || !document.body)
+      return setTimeout(boot, 500);
+    if (!document.getElementById("sonique-extension"))
+      start(S).catch((e) => {
+        console.error("Sonique", e);
+        S.showNotification("Sonique couldn't start. " + e.message, true);
+      });
+  })();
+})();

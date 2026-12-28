@@ -1,0 +1,74 @@
+# Sonique
+
+Start with one song, a mood, or a playlist you already love. Sonique suggests tracks from Liked Songs and recent plays, then lets you review the mix and save versions as it evolves.
+
+Sonique runs inside Spotify Desktop with [Spicetify](https://spicetify.app/docs/getting-started/). The extension includes a small local AI classifier and needs no API key or external service.
+
+## Install on macOS
+
+With Spotify Desktop and Spicetify already set up, open Terminal and run
+
+```sh
+git clone https://github.com/Bean0-0/sonique.git
+cd sonique
+bash install.sh
+```
+
+Quit and reopen Spotify. Right-click a track and choose **Build with Sonique**. To update, run `git pull --ff-only` and `bash install.sh` from the same folder.
+
+The installer backs up your Spicetify configuration, copies the bundled extension and runs [Spicetify's extension setup](https://spicetify.app/docs/customization/extensions). It disables an earlier Crate installation when recognized. Existing snapshots stay on the device where you made them. Cloning the code does not sync listening data or history.
+
+[Windows installation](#installation-and-maintenance-on-windows) · [Playlist history](#playlist-history) · [Git export](#export-real-git-commits)
+
+## Make a mix
+
+1. Right-click a track and choose **Build with Sonique**, or click the branch icon in the top bar and choose **Use current song**. The profile menu also has a **Sonique** entry.
+2. Pick an existing editable playlist or name a new one. Opening Sonique on a playlist page selects that playlist. Right-clicking a song starts with a new playlist.
+3. Pick **Liked Songs**, **Recent plays**, or **Both**. Try “10 songs for a late night drive”, “clean gym songs”, “unwind” or an artist name. Use a category for a narrower selection.
+4. Group by category, artist or source. Select or clear a whole group, or toggle individual songs. Changing a filter or prompt rebuilds the selection. Grouping changes the display only. Sonique saves the seed first if selected, then suggestions in ranked order.
+5. Choose **Review** and confirm. Existing playlists only receive additions. Sonique skips songs already present, checks for changes before appending and verifies the resulting order. Spotify controls the visibility of new playlists. If saving fails, check the destination before retrying because Spotify may have accepted part of the update.
+
+### How matching works
+
+A small local nearest-neighbor classifier compares your prompt to hand-written English examples using word and character features. It recognizes 11 broad moods and activities. Keywords still work for names, titles and categories. The classifier sees only your prompt. Spotify's [developer policy](https://developer.spotify.com/policy) restricts ingesting Spotify content into AI models.
+
+Separate matching rules check the available Spotify metadata and Liked Songs filters, shared artists and related artists. A song outside Liked Songs can inherit suggested categories from its artist and related artists in your likes. Matches depend on available tags and artist overlap. The extension does not analyze audio or look for new songs outside your sources, except for the seed you explicitly choose. It uses up to 5,000 likes, available recent plays and up to 30 suggestions by default. Ask for up to 99 tracks in your prompt. A selected seed can be included even when it isn't in the chosen source.
+
+## Playlist history
+
+Right-click a playlist and choose **Sonique · playlist history**. Opening a playlist in History starts tracking it. Sonique also saves versions when it creates or updates a playlist. History begins with the first snapshot. Older edits cannot be recovered retroactively.
+
+- **Auto snapshots** checks tracked playlists every two minutes while Spotify is running. Intermediate edits between checks can be missed. Turn this off per playlist to pause background tracking.
+- **Save current version** records a checkpoint with your message, even when the songs haven't changed.
+- Select a version to see its changes relative to the previous or latest saved version. **Songs** shows the saved order, including duplicates.
+- **Restore as copy** creates a separate playlist and leaves the source untouched. Local files and unsupported item types prevent restoring that version. History preserves names, artists, URIs and order. Cover images, descriptions, collaborators and original date-added values are outside the snapshot.
+
+History uses Spotify's IndexedDB on this computer, separated by Spotify account. Clearing desktop app data can remove it. Keep an export for anything important.
+
+### Export real Git commits
+
+Choose **Copy Git history** in History. This places the selected playlist's snapshot data on your clipboard, including song names and URIs. With Node.js and Git installed, run the following in Terminal on macOS or PowerShell on Windows from this project folder.
+
+```sh
+node ./export-git.mjs
+```
+
+The script prints the path of a fresh local repository. Each snapshot becomes one commit with its original timestamp and message. Open that folder to use `git log --oneline` or `git diff HEAD~1 HEAD` after the second commit. The file `tracks.jsonl` has one ordered entry per line. Nothing gets pushed. Each export creates a new folder. For a saved JSON export, use `node ./export-git.mjs ./history.json`. The exporter requires a new destination directory and never updates an existing repository.
+
+## Installation and maintenance on Windows
+
+The bundled `sonique.js` is ready to use. To install on another machine with Spicetify configured, run these commands from this folder.
+
+```powershell
+Copy-Item -LiteralPath .\sonique.js -Destination "$env:APPDATA\spicetify\Extensions\sonique.js"
+spicetify config extensions sonique.js
+spicetify apply
+```
+
+If Spotify updates and stops loading Spicetify, close Spotify and run `spicetify backup apply` on the updated stock client. The [Spicetify Platform APIs](https://spicetify.app/docs/development/api-wrapper/methods/platform) vary across desktop versions. The live read checks used Spicetify 2.46.7 with Spotify for Windows 1.3.14.3042.
+
+To disable Sonique, run `spicetify config extensions sonique.js-` then `spicetify apply`. This leaves local snapshots in place.
+
+## Development
+
+Use Node.js 24 and Git. Run `npm ci`, `npm test` and `npm run build`. Copy the updated bundle into the Extensions folder and run `spicetify -e refresh` to update an existing install. Tests use simulated Spotify writes and a temporary local Git repository.
