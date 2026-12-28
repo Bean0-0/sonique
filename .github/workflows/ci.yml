@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check Sonique
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      - run: npm test
+      - name: Verify the committed extension matches the source
+        shell: bash
+        run: |
+          npm run build
+          if ! git show HEAD:sonique.js | cmp - sonique.js; then
+            echo "::error file=sonique.js::Run npm run build and commit the updated sonique.js."
+            exit 1
+          fi
+      - name: Test the installer with a simulated Spicetify setup
+        run: bash test/installer.sh

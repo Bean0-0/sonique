@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/main.js --bundle --format=iife --loader:.css=text --target=chrome110 --outfile=sonique.js",
+    "format:check": "prettier --check src \"test/**/*.js\" export-git.mjs package.json .github/workflows",
     "test": "node --test"
   },
   "devDependencies": {

@@ -1,5 +1,7 @@
 # Sonique
 
+[![CI](https://github.com/Bean0-0/sonique/actions/workflows/ci.yml/badge.svg)](https://github.com/Bean0-0/sonique/actions/workflows/ci.yml)
+
 Start with one song, a mood, or a playlist you already love. Sonique suggests tracks from Liked Songs and recent plays, then lets you review the mix and save versions as it evolves.
 
 Sonique runs inside Spotify Desktop with [Spicetify](https://spicetify.app/docs/getting-started/). The extension includes a small local AI classifier and needs no API key or external service.
@@ -77,4 +79,17 @@ To disable Sonique, run `spicetify config extensions sonique.js-` then `spicetif
 
 ## Development
 
-Use Node.js 24 and Git. Run `npm ci`, `npm test` and `npm run build`. Copy the updated bundle into the Extensions folder and run `spicetify -e refresh` to update an existing install. Tests use simulated Spotify writes and a temporary local Git repository.
+Use Node.js 24 and Git. GitHub Actions checks pull requests and pushes to `main`. To run the same checks locally with Bash, start in the repository root.
+
+```sh
+npm ci
+npm run format:check
+npm test
+npm run build
+git diff --exit-code HEAD -- sonique.js
+bash test/installer.sh
+```
+
+If the build changes `sonique.js`, commit it with your source changes. The tests use simulated Spotify writes, a temporary Git repository and a mock Spicetify installation.
+
+To try a local build, copy the updated bundle into the Extensions folder and run `spicetify -e refresh`.
