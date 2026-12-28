@@ -7,11 +7,11 @@ Start with one song, a mood, or a playlist you already love. Sonique suggests tr
 Sonique runs inside Spotify Desktop with [Spicetify](https://spicetify.app/docs/getting-started/). The extension includes a small local AI classifier and needs no API key or external service.
 
 <picture>
-  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/builder-light.png">
-  <img src="docs/screenshots/builder-dark.png" alt="Sonique suggests six songs for a late night drive, grouped by category, with five selected for the After Hours playlist.">
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/changes-light.png">
+  <img src="docs/screenshots/changes-dark.png" alt="Sonique highlights two added songs and one moved song in the playlist. The comparison bar also shows two removals.">
 </picture>
 
-*Both screenshots use a sample library. Sonique follows your Spicetify theme.*
+*Screenshots use a sample library and simulated playback. Sonique follows your Spicetify theme.*
 
 ## Install on macOS
 
@@ -27,7 +27,23 @@ Quit and reopen Spotify. Right-click a track and choose **Build with Sonique**. 
 
 The installer backs up your Spicetify configuration, copies the bundled extension and runs [Spicetify's extension setup](https://spicetify.app/docs/customization/extensions). It disables an earlier Crate installation when recognized. Existing snapshots stay on the device where you made them. Cloning the code does not sync listening data or history.
 
-[Windows installation](#installation-and-maintenance-on-windows) · [Playlist history](#playlist-history) · [Git export](#export-real-git-commits)
+[Windows installation](#installation-and-maintenance-on-windows) · [On a playlist](#on-a-playlist) · [Make a mix](#make-a-mix) · [Playlist history](#playlist-history) · [Git export](#export-real-git-commits)
+
+## On a playlist
+
+Open a playlist in Spotify Desktop. Two buttons appear above its track list.
+
+- **Changes** compares the current playlist with a saved version. If this is your first visit, choose **Save version** to start tracking. Added and moved songs are highlighted in place. Click a count to see the full list, including removed songs and any duplicates Sonique couldn’t identify in the visible rows. Choose **Refresh** after editing the playlist.
+- **Suggestions** shows matches from Liked Songs and recent plays, excluding tracks already on the playlist. Enter a mood or artist to narrow the list. Choose **Add** and then **Confirm add** to append one track. Sonique saves a checkpoint before and after the change.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/suggestions-light.png">
+  <img src="docs/screenshots/suggestions-dark.png" alt="Inline suggestions for a late night drive. A pause icon marks the active preview, and each song has its own Add button.">
+</picture>
+
+**Click a song’s cover to preview it** in Suggestions or the builder. Spotify switches to that song on your active device and pauses after 30 seconds. Click the cover again to pause sooner. Your playlist and selections stay the same. Spotify won’t automatically resume the previous song.
+
+Click the active button again to collapse it. **Version history** and **Open builder** open the full tools. If a Spotify layout doesn’t show the inline buttons, use the top bar or right-click menu.
 
 ## Themes
 
@@ -36,6 +52,11 @@ Sonique follows Spicetify’s colors and Spotify’s font. When a theme changes 
 For example, use `#sonique-extension::part(track):hover { background: var(--spice-highlight); }` in your theme CSS. Available parts are `dialog`, `header`, `sidebar`, `content`, `track`, `version`, `footer` and `primary`.
 
 ## Make a mix
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshots/builder-light.png">
+  <img src="docs/screenshots/builder-dark.png" alt="The builder groups six songs by category. Blue Hour is playing and five tracks are selected for After Hours.">
+</picture>
 
 1. Right-click a track and choose **Build with Sonique**, or click the branch icon in the top bar and choose **Use current song**. The profile menu also has a **Sonique** entry.
 2. Pick an existing editable playlist or name a new one. Opening Sonique on a playlist page selects that playlist. Right-clicking a song starts with a new playlist.

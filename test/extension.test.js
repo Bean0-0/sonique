@@ -48,7 +48,13 @@ async function fixture(t) {
       },
       Menu: { Item },
       ContextMenu: { Item },
-      Player: { data: { item: row(1) } },
+      Player: {
+        data: { item: row(1) },
+        events: new Map(),
+        addEventListener(type, cb) {
+          this.events.set(type, cb);
+        },
+      },
       Platform: {
         username: "fixture",
         History: { location: { pathname: "/" } },
@@ -74,6 +80,7 @@ async function fixture(t) {
         },
         PlayHistoryAPI: { getContents: async () => ({ items: [row(3)] }) },
         PlaylistAPI: {
+          getMetadata: async (uri) => ({ uri, name: "List", canAdd: true }),
           getContents: async (uri) => ({
             items: lists.get(uri),
             totalLength: lists.get(uri).length,
@@ -115,6 +122,8 @@ async function fixture(t) {
     await act(() => el.click());
   }
   return {
+    w,
+    wait,
     open,
     menus,
     one,
@@ -223,4 +232,237 @@ test("theme hooks and selected chips stay in sync with the builder controls", as
     "Liked Songs",
   );
   assert.equal(calls.length, 0);
+});
+
+async function playlistFixture(t) {
+  const context = await fixture(t);
+  const { w, wait, one } = context;
+  const page = w.document.createElement("section");
+  page.className = "playlist-playlist-page";
+  page.dataset.testUri = one;
+  const platform = w.Spicetify.Platform;
+  platform.History.location.pathname = "/playlist/1";
+  page.innerHTML =
+    '<div class="contentSpacing"><div><div class="main-trackList-trackList"></div></div><div data-testid="recommended-track"><div class="main-trackList-trackList"></div></div></div>';
+  w.document.body.append(page);
+  const host = () => page.querySelector("#sonique-playlist");
+  await wait(host);
+  const inline = (s) => host()?.shadowRoot.querySelector(s);
+  const grid = page.querySelector(".main-trackList-trackList");
+  function renderRow(id) {
+    const r = w.document.createElement("div");
+    r.className = "main-trackList-trackListRow";
+    r.innerHTML = `<div class="main-trackList-rowSectionStart"><a href="/track/${id}">Track ${id}</a></div>`;
+    grid.append(r);
+    return r;
+  }
+  return { ...context, page, inline, grid, renderRow, platform, host };
+}
+
+test("inline comparison follows track identities across reordering, recycling and navigation", async (t) => {
+  const { page, inline, lists, one, wait, renderRow, host, q, platform } =
+    await playlistFixture(t);
+  const tracks = lists.get(one);
+  tracks.push(row(2), row(3), row(4));
+  inline("[data-mode=changes]").click();
+  await wait(() => inline("[data-save]"));
+  inline("[data-save]").click();
+  await wait(() => inline("select") && !host().inert);
+  tracks.splice(0, 4, row(3), row(1), row(2), row(5));
+  const added = renderRow(5),
+    moved = renderRow(3),
+    unchanged = renderRow(1);
+  inline("[data-refresh]").click();
+  await wait(() => added.dataset.soniqueChange);
+  assert.equal(added.dataset.soniqueChange, "+ Added");
+  assert.equal(moved.dataset.soniqueChange, "↕ From 3");
+  assert.equal(unchanged.dataset.soniqueChange, undefined);
+  inline("[data-group=removed]").click();
+  assert.equal(inline(".details b").textContent, "Track <4>");
+  added.querySelector("a").href = "/track/2";
+  await wait(() => !added.dataset.soniqueChange);
+  assert.equal(added.querySelector("div").dataset.soniqueLabel, undefined);
+  const recycled = renderRow(5);
+  await wait(() => recycled.dataset.soniqueChange);
+  assert.equal(page.querySelectorAll("#sonique-playlist").length, 1);
+  assert.equal(q("dialog").open, false);
+  platform.History.location.pathname = "/playlist/2";
+  page.dataset.testUri = "spotify:playlist:2";
+  await wait(() => !moved.dataset.soniqueChange);
+  assert.equal(inline("select"), null);
+  platform.History.location.pathname = "/";
+  page.removeAttribute("data-test-uri");
+  await wait(() => !host());
+});
+
+test("ambiguous duplicates stay in the change list without marking the original", async (t) => {
+  const { inline, wait, renderRow, lists, one, host } =
+    await playlistFixture(t);
+  const r = renderRow(1);
+  inline("[data-mode=changes]").click();
+  await wait(() => inline("[data-save]"));
+  inline("[data-save]").click();
+  await wait(() => inline("select") && !host().inert);
+  lists.get(one).push(row(1));
+  inline("[data-refresh]").click();
+  await wait(() => inline("[data-group=added]"));
+  assert.equal(r.dataset.soniqueChange, undefined);
+  inline("[data-group=added]").click();
+  assert.equal(inline(".details b").textContent, "Track <1>");
+});
+
+test("inline suggestions confirm one addition and compare it to its checkpoint", async (t) => {
+  const { inline, wait, calls, one, q, renderRow, host } =
+    await playlistFixture(t);
+  inline("[data-mode=suggestions]").click();
+  await wait(() => inline("[data-add]"));
+  assert.equal(inline(".songs b").textContent, "Track <3>");
+  inline("[data-add]").click();
+  inline("[data-cancel]").click();
+  assert.equal(calls.length, 0);
+  inline("[data-add]").click();
+  inline("[data-confirm]").click();
+  await wait(
+    () =>
+      inline("[role=status]")?.textContent.startsWith("Added") && !host().inert,
+  );
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), [
+    ["append", one, ["spotify:track:3"]],
+  ]);
+  assert.equal(inline(".songs b").textContent, "Track <2>");
+  const added = renderRow(3);
+  inline("[data-mode=changes]").click();
+  await wait(() => added.dataset.soniqueChange);
+  assert.equal(inline("select").options.length, 2);
+  assert.equal(inline("select").value, "0");
+  assert.equal(q("dialog").open, false);
+  inline("[data-mode=changes]").click();
+  assert.equal(added.dataset.soniqueChange, undefined);
+});
+
+test("inline add cancels on a concurrent edit and refreshes the exclusions", async (t) => {
+  const { inline, wait, calls, one, lists } = await playlistFixture(t);
+  inline("[data-mode=suggestions]").click();
+  await wait(() => inline("[data-add]"));
+  inline("[data-add]").click();
+  lists.get(one).push(row(2));
+  inline("[data-confirm]").click();
+  await wait(() =>
+    inline("[role=status]")?.textContent.includes("Playlist changed"),
+  );
+  assert.equal(calls.length, 0);
+  assert.equal(inline(".songs b").textContent, "Track <3>");
+});
+
+test("a late library response cannot replace a comparison or enable read-only writes", async (t) => {
+  const { inline, platform, wait, calls } = await playlistFixture(t);
+  let release;
+  platform.LibraryAPI.getTracks = async (opts) =>
+    opts.filters
+      ? { items: [] }
+      : new Promise((resolve) => (release = resolve));
+  inline("[data-mode=suggestions]").click();
+  await wait(() => release);
+  inline("[data-mode=changes]").click();
+  await wait(() => inline("[data-save]"));
+  release({ items: [row(2)] });
+  await pause(10);
+  assert.ok(inline("[data-save]"));
+  platform.PlaylistAPI.getMetadata = async () => ({
+    name: "List",
+    canAdd: false,
+  });
+  inline("[data-mode=suggestions]").click();
+  await wait(() => inline("[role=status]")?.textContent.includes("read only"));
+  assert.equal(inline("[data-add]"), null);
+  assert.equal(calls.length, 0);
+});
+
+function mockPlayback(w) {
+  const player = w.Spicetify.Player;
+  const commands = [],
+    timers = new Map(),
+    listeners = player.events;
+  let playing = false;
+  const setTimer = w.setTimeout.bind(w),
+    clearTimer = w.clearTimeout.bind(w);
+  w.setTimeout = (fn, ms, ...args) => {
+    if (ms !== 30000) return setTimer(fn, ms, ...args);
+    const handle = Symbol();
+    timers.set(handle, fn);
+    return handle;
+  };
+  w.clearTimeout = (key) => {
+    if (typeof key === "symbol") timers.delete(key);
+    else clearTimer(key);
+  };
+  Object.assign(player, {
+    isPlaying: () => playing,
+    playUri: async (uri) => {
+      commands.push(uri);
+      player.data = { item: { uri }, playbackId: String(commands.length) };
+      playing = true;
+      listeners.get("songchange")?.();
+    },
+    pause: () => {
+      playing = false;
+      commands.push("pause");
+      listeners.get("onplaypause")?.();
+    },
+  });
+  async function expire() {
+    const [key, callback] = [...timers.entries()][0];
+    timers.delete(key);
+    await callback();
+  }
+  return { commands, timers, player, expire };
+}
+
+test("previewing a suggestion pauses after 30 seconds without adding or selecting it", async (t) => {
+  const { inline, w, wait, calls, menus, act, q } = await playlistFixture(t);
+  const { commands, timers, expire } = mockPlayback(w);
+  inline("[data-mode=suggestions]").click();
+  await wait(() => inline("[data-preview]"));
+  const preview = inline("[data-preview]");
+  const uri = preview.dataset.preview;
+  preview
+    .querySelector("svg")
+    .dispatchEvent(new w.MouseEvent("click", { bubbles: true }));
+  await wait(() => timers.size === 1);
+  assert.deepEqual(commands, [uri]);
+  assert.equal(preview.dataset.playing, "true");
+  assert.equal(inline("[data-confirm]"), null);
+  await act(() => menus["Build with Sonique"]([row(1).uri]));
+  const match = q(`[data-preview="${uri}"]`);
+  assert.equal(match.dataset.playing, "true");
+  const checkbox = q(`input[data-uri="${uri}"]`);
+  checkbox.click();
+  await expire();
+  assert.deepEqual(commands, [uri, "pause"]);
+  assert.equal(match.dataset.playing, "false");
+  match.click();
+  await wait(() => match.dataset.playing === "true" && !match.disabled);
+  match.click();
+  await wait(() => match.dataset.playing === "false");
+  assert.deepEqual(commands, [uri, "pause", uri, "pause"]);
+  assert.equal(checkbox.checked, false);
+  assert.equal(calls.length, 0);
+});
+
+test("switching tracks or starting another session prevents a stale preview timer from pausing playback", async (t) => {
+  const { inline, w, wait } = await playlistFixture(t);
+  const { commands, timers, player, expire } = mockPlayback(w);
+  inline("[data-mode=suggestions]").click();
+  await wait(() => inline("[data-preview]"));
+  inline("[data-preview]").click();
+  await wait(() => timers.size === 1);
+  player.data.playbackId = "another-session";
+  await expire();
+  assert.equal(commands.length, 1);
+  inline(".song:nth-child(2) [data-preview]").click();
+  await wait(() => timers.size === 1);
+  player.data.item.uri = "spotify:track:external";
+  await expire();
+  assert.equal(commands.length, 2);
+  assert.ok(!commands.includes("pause"));
 });

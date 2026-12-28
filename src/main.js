@@ -2,46 +2,12 @@ import css from "./ui.css";
 import { openHistory, diff, equalOrder } from "./history.js";
 import { recommend, categories, seedCategories } from "./match.js";
 import { spotify, isList, isTrack } from "./spotify.js";
+import { logo, closeIcon, esc, option, stamp, art, title } from "./markup.js";
+import { createPreviews } from "./preview.js";
+import { mountPlaylists } from "./playlist.js";
 
-const logo =
-  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 8v8M18 8c0 6-12 3-12 8"/></svg>';
-const closeIcon =
-  '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 2 12 12M14 2 2 14"/></svg>';
-const esc = (s) =>
-  String(s ?? "")
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
-const option = (value, label, current) =>
-  '<option value="' +
-  esc(value) +
-  '" ' +
-  (value === current ? "selected" : "") +
-  ">" +
-  esc(label) +
-  "</option>";
-const stamp = (t) =>
-  new Date(t).toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
 const where = (uri) => (isList(uri) ? uri : "");
 const plural = (n) => n + " song" + (n === 1 ? "" : "s");
-const art = (t) =>
-  /^https:\/\/(?:i|image-cdn)\.scdn\.co\//.test(t.image)
-    ? '<img alt="" class="art" loading="lazy" src="' + esc(t.image) + '">'
-    : '<span class="art">♪</span>';
-const title = (t) =>
-  '<span class="grow"><b class="cut">' +
-  esc(t.name) +
-  '</b><small class="cut">' +
-  esc(t.artists.join(", ")) +
-  "</small></span>";
-
 async function start(S) {
   const api = spotify(S),
     history = await openHistory(S.Platform.username);
@@ -53,6 +19,8 @@ async function start(S) {
     css +
     '</style><dialog part="dialog" aria-label="Sonique playlist tools"></dialog>';
   document.body.append(host);
+  const previews = createPreviews(S);
+  previews.attach(root);
   const $ = (s) => root.querySelector(s);
   const dialog = $("dialog");
   let session,
@@ -61,7 +29,7 @@ async function start(S) {
   const current = () =>
     where(
       "spotify:playlist:" +
-        (S.Platform.History.location.pathname.match(
+        (S.Platform.History?.location?.pathname?.match(
           /^\/playlist\/([a-zA-Z0-9]+)/,
         )?.[1] || ""),
     );
@@ -317,11 +285,12 @@ async function start(S) {
                   [group, tracks],
                   i,
                 ) => `<div class="group row"><div class="cut">${esc(group)}<span>${tracks.length}</span></div><button class="link" data-group="${i}">${tracks.every((t) => s.checked.has(t.uri)) ? "Clear" : "Select"}</button></div>
-        ${tracks.map((t) => `<label part="track" class="row track">${art(t)}${title(t)}${t.reason === group ? "" : `<span class="reason cut">${esc(t.reason)}</span>`}<input type="checkbox" data-uri="${esc(t.uri)}" ${s.checked.has(t.uri) ? "checked" : ""}></label>`).join("")}`,
+        ${tracks.map((t) => `<div part="track" class="row track">${previews.button(t)}<label class="row grow">${title(t)}${t.reason === group ? "" : `<span class="reason cut">${esc(t.reason)}</span>`}<input type="checkbox" data-uri="${esc(t.uri)}" ${s.checked.has(t.uri) ? "checked" : ""}></label></div>`).join("")}`,
               )
               .join("")}</div>`
           : '<div class="empty">No new matches. Try another category, a different prompt, or both sources.</div>'
       }`;
+    previews.sync();
     updateFooter(s);
   }
   function updateFooter(s) {
@@ -639,6 +608,18 @@ async function start(S) {
       if (d.do === "apply" || d.do === "fork") return apply(s, d.do === "fork");
     });
   });
+  mountPlaylists(
+    {
+      api,
+      history,
+      current,
+      open,
+      run,
+      previews,
+      route: S.Platform.History,
+    },
+    dialog,
+  );
   const button = new S.Topbar.Button(
     "Sonique · playlist builder & history",
     logo,

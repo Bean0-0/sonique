@@ -1,0 +1,40 @@
+button.preview,
+button.preview:enabled:hover {
+  position: relative;
+  padding: 0;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  box-shadow: none;
+  background: transparent;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+button.preview svg {
+  position: absolute;
+  inset: auto 2px 2px auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  padding: 2px;
+  background: rgb(0 0 0 / 80%);
+  fill: white;
+}
+.preview:is(:hover, :focus-visible, [data-playing="true"]) svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  background: rgb(0 0 0 / 60%);
+  border-radius: inherit;
+}
+.preview[data-playing="true"] .play,
+.preview:not([data-playing="true"]) .pause {
+  display: none;
+}
+.preview[data-playing="true"] svg {
+  fill: var(--accent);
+}
+.preview:disabled {
+  cursor: wait;
+}

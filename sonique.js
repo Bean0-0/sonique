@@ -1,6 +1,6 @@
 (() => {
   // src/ui.css
-  var ui_default = '/* Inherit the client font and live theme tokens across the shadow boundary. */\n:host {\n  font-family: inherit;\n}\n* {\n  box-sizing: border-box;\n}\ndialog {\n  --surface: var(--spice-main, var(--background-base, #121212));\n  --text: var(--spice-text, var(--text-base, #fff));\n  --sub: var(--spice-subtext, var(--text-subdued, #b3b3b3));\n  --accent: var(--spice-button, var(--essential-bright-accent, #1ed760));\n  --shadow: var(--spice-shadow, #000);\n  --panel: var(\n    --spice-main-elevated,\n    var(--background-elevated-base, var(--spice-card, var(--surface)))\n  );\n  --hover: var(\n    --spice-highlight-elevated,\n    var(--background-elevated-highlight, var(--panel))\n  );\n  --line: color-mix(in srgb, var(--text) 12%, transparent);\n  --chip: color-mix(in srgb, var(--text) 9%, transparent);\n  --radius: var(--encore-corner-radius-base, 4px);\n  --round: var(--encore-border-radius-rounded, 9999px);\n  width: min(940px, 96vw);\n  height: min(720px, 94vh);\n  max-width: none;\n  max-height: none;\n  padding: 0;\n  border: 0;\n  border-radius: var(--encore-corner-radius-larger-2, 8px);\n  background: var(--surface);\n  color: var(--text);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--shadow) 45%, transparent);\n  overflow: hidden;\n  font-family: inherit;\n  font-size: 0.875rem;\n  line-height: 1.4;\n  text-align: start;\n  -webkit-app-region: no-drag;\n}\ndialog[open] {\n  display: flex;\n  flex-direction: column;\n}\ndialog::backdrop {\n  background: rgba(var(--spice-rgb-shadow, 0, 0, 0), 0.7);\n}\nheader,\nfooter,\n.row,\nnav,\n.title,\n.tabs,\n.fill {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\nheader,\nfooter {\n  flex-shrink: 0;\n  padding: 16px 24px;\n}\nheader {\n  border-bottom: 1px solid var(--line);\n}\nfooter {\n  border-top: 1px solid var(--line);\n  justify-content: space-between;\n}\nfooter .grow {\n  overflow-wrap: anywhere;\n  max-height: 70px;\n  overflow: auto;\n}\nh1,\nh2,\np {\n  margin: 0;\n}\nh1,\nh2 {\n  font-size: 1.375rem;\n  line-height: 1.25;\n  letter-spacing: -0.03em;\n}\n.logo {\n  display: flex;\n  color: var(--accent);\n}\nnav {\n  margin-inline: 20px auto;\n}\nbutton,\ninput,\nselect {\n  font: inherit;\n  color: inherit;\n  border: none;\n  margin: 0;\n}\nbutton,\nselect,\ninput[type="checkbox"] {\n  cursor: pointer;\n}\nbutton {\n  font-weight: 700;\n  background: transparent;\n  padding: 8px 16px;\n  border-radius: var(--round);\n  box-shadow: inset 0 0 0 1px var(--sub);\n}\nbutton:enabled:hover {\n  box-shadow: inset 0 0 0 1px var(--text);\n}\nbutton:disabled,\ninput:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--text);\n  outline-offset: 2px;\n}\nbutton.primary {\n  --fill: var(--accent);\n  padding: 12px 24px;\n  background: var(--fill);\n  color: #000;\n  color: contrast-color(var(--fill));\n  box-shadow: none;\n}\nbutton.primary:enabled:hover {\n  --fill: var(--spice-button-active, var(--accent));\n  transform: scale(1.03);\n  box-shadow: none;\n}\nnav button,\n.tabs button,\n.badge {\n  font-weight: 400;\n  background: var(--chip);\n  box-shadow: none;\n  padding: 6px 12px;\n  overflow-wrap: anywhere;\n}\n:is(nav, .tabs, .fill) button:enabled:hover,\n.ghost:enabled:hover {\n  background: color-mix(in srgb, var(--text) 16%, transparent);\n  box-shadow: none;\n  color: var(--text);\n}\n:is(nav, .tabs, .fill) button[aria-pressed="true"],\n:is(nav, .tabs, .fill) button[aria-pressed="true"]:hover {\n  background: var(--text);\n  color: var(--surface);\n}\n.tabs,\n.fill {\n  flex-wrap: wrap;\n}\n.tabs button,\n.badge {\n  padding: 6px 11px;\n  font-size: 0.8125rem;\n}\n.ghost,\n.link,\n.commit,\n.track {\n  box-shadow: none;\n}\n.ghost {\n  display: grid;\n  place-items: center;\n  flex: 0 0 32px;\n  height: 32px;\n  padding: 0;\n  color: var(--sub);\n}\n.link,\n.link:enabled:hover {\n  color: var(--sub);\n  font-size: 0.8125rem;\n  padding: 4px;\n  box-shadow: none;\n  white-space: nowrap;\n}\n.link:enabled:hover {\n  color: var(--text);\n  text-decoration: underline;\n}\nmain {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: 320px minmax(0, 1fr);\n}\naside,\narticle,\nsection {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 8px;\n}\naside,\narticle,\n.tracks {\n  overflow: auto;\n  min-height: 0;\n  scrollbar-width: thin;\n  scrollbar-color: color-mix(in srgb, var(--sub) 45%, transparent) transparent;\n}\naside,\narticle {\n  padding: 20px 24px;\n}\naside {\n  gap: 16px;\n  padding-block: 16px;\n  background: var(--spice-sidebar, var(--surface));\n  border-inline-end: 1px solid var(--line);\n}\narticle {\n  padding-bottom: 12px;\n}\naside section {\n  gap: 6px;\n}\n.fill:empty,\n#intent:empty {\n  display: none;\n}\nsection > label {\n  font-weight: 700;\n}\ninput:not([type="checkbox"]),\nselect {\n  width: 100%;\n  min-width: 0;\n  padding: 9px 12px;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  text-overflow: ellipsis;\n}\nselect:hover,\ninput:not([type="checkbox"]):enabled:hover {\n  border-color: var(--sub);\n}\noption {\n  background: var(--panel);\n  color: var(--text);\n}\ninput::placeholder {\n  color: var(--sub);\n}\ninput[type="checkbox"] {\n  appearance: none;\n  flex-shrink: 0;\n  display: grid;\n  place-items: center;\n  width: 18px;\n  height: 18px;\n  border-radius: var(--round);\n  border: 1.5px solid var(--sub);\n}\ninput[type="checkbox"]:checked {\n  background: var(--accent);\n  border-color: var(--accent);\n  color: #000;\n  color: contrast-color(var(--accent));\n}\n.track input:checked::after {\n  content: "";\n  width: 8px;\n  height: 4px;\n  border: solid currentColor;\n  border-width: 0 0 2px 2px;\n  transform: translateY(-1px) rotate(-45deg);\n}\n#track:not(:checked) {\n  background: var(--sub);\n}\n#track {\n  width: 32px;\n  justify-items: start;\n  padding: 0 2px;\n  border: none;\n}\n#track::after {\n  content: "";\n  background: var(--surface);\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n}\n#track:checked {\n  justify-items: end;\n}\n#track:checked::after {\n  background: currentColor;\n}\nsmall,\n.sub,\n.empty,\n.eyebrow,\n.reason {\n  font-size: 0.8125rem;\n  color: var(--sub);\n}\nsmall {\n  display: block;\n}\n.grow {\n  min-width: 0;\n  flex: 1;\n}\n.cut {\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  display: block;\n}\n.row,\n.title {\n  justify-content: space-between;\n}\n.art {\n  display: grid;\n  place-items: center;\n  height: 40px;\n  width: 40px;\n  flex-shrink: 0;\n  background: var(--panel);\n  border-radius: var(--radius);\n  color: var(--sub);\n  object-fit: cover;\n}\n.track,\n.seed {\n  gap: 12px;\n}\n.track,\n.commit {\n  display: flex;\n  width: 100%;\n  text-align: start;\n  padding: 8px;\n  font-weight: 400;\n  border-radius: var(--radius);\n  cursor: pointer;\n}\n.track:hover,\n.track:enabled:hover,\n.commit:enabled:hover {\n  background: var(--hover);\n  box-shadow: none;\n}\n.track b,\n.seed b {\n  font-size: 0.9375rem;\n  font-weight: 400;\n}\n.reason {\n  max-width: 34%;\n  text-align: end;\n}\n.tracks {\n  flex: 1;\n  padding-inline: 4px;\n  margin-inline: -12px;\n}\n.group {\n  position: sticky;\n  top: 0;\n  padding: 6px 4px 6px 8px;\n  background: var(--surface);\n  border-bottom: 1px solid var(--line);\n  z-index: 1;\n  font-weight: 700;\n}\n.group span {\n  color: var(--sub);\n  font-weight: 400;\n  margin-inline-start: 6px;\n}\n.title select {\n  width: auto;\n  max-width: 48%;\n  font-size: 0.8125rem;\n  padding: 6px;\n  background: transparent;\n  border-color: transparent;\n  color: var(--sub);\n}\n.title select:hover {\n  color: var(--text);\n  background: var(--panel);\n}\n.empty {\n  margin: auto;\n  text-align: center;\n  max-width: 310px;\n  line-height: 1.7;\n  padding: 30px 0;\n  font-size: 0.875rem;\n}\n.commit {\n  position: relative;\n  flex-direction: column;\n  padding: 10px 10px 10px 28px;\n}\n.commit > * {\n  max-width: 100%;\n}\n.commit::before,\n.commit::after {\n  content: "";\n  position: absolute;\n}\n.commit::before {\n  top: 16px;\n  left: 9px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--sub);\n}\n.commit:not(:last-child)::after {\n  top: 26px;\n  left: 12px;\n  height: calc(100% - 12px);\n  width: 2px;\n  background: var(--line);\n}\n.commit[aria-pressed="true"] {\n  background: var(--chip);\n  font-weight: 700;\n}\n.commit[aria-pressed="true"]::before {\n  background: var(--accent);\n}\n.commit small {\n  font-weight: 400;\n}\n.add {\n  color: color-mix(in srgb, var(--accent) 65%, var(--text));\n}\n.remove,\n.error {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification-error, var(--text-negative, red)) 56%,\n    var(--text)\n  );\n}\n.move {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification, var(--text-announcement, var(--sub))) 50%,\n    var(--text)\n  );\n}\ndialog:has(.confirm) {\n  width: min(524px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n}\nmain:has(.confirm) {\n  flex: auto;\n  display: block;\n  overflow: auto;\n}\nfooter:has(.status:empty):has(#actions:empty) {\n  display: none;\n}\n.confirm {\n  margin: auto;\n  max-width: 450px;\n  gap: 16px;\n  padding: 24px;\n  text-align: center;\n  overflow: auto;\n}\n.confirm p {\n  color: var(--sub);\n  overflow-wrap: anywhere;\n}\n.confirm .row {\n  justify-content: center;\n  flex-wrap: wrap;\n}\n@media (max-width: 740px) {\n  main {\n    display: block;\n    overflow: auto;\n  }\n  aside,\n  article {\n    overflow: visible;\n    padding: 16px;\n  }\n  aside {\n    gap: 12px;\n    border: none;\n  }\n  article {\n    min-height: 200px;\n  }\n  header,\n  footer {\n    padding: 12px 16px;\n  }\n  nav {\n    margin-inline-start: auto;\n  }\n  .tracks {\n    overflow: visible;\n  }\n  footer {\n    font-size: 0.8125rem;\n    flex-wrap: wrap;\n  }\n  #actions .row {\n    flex-wrap: wrap;\n  }\n}\n@media (max-width: 450px) {\n  .logo,\n  .reason {\n    display: none;\n  }\n  h1,\n  h2 {\n    font-size: 1.125rem;\n  }\n  nav button {\n    padding-inline: 9px;\n  }\n  footer .grow {\n    flex-basis: 100%;\n  }\n}\n@media (forced-colors: active) {\n  input[type="checkbox"],\n  #track {\n    appearance: auto;\n    background: none;\n    width: 18px;\n  }\n  input[type="checkbox"]::after,\n  #track::after {\n    display: none;\n  }\n}\n';
+  var ui_default = '/* Inherit the client font and live theme tokens across the shadow boundary. */\n:host {\n  font-family: inherit;\n}\n* {\n  box-sizing: border-box;\n}\ndialog {\n  --surface: var(--spice-main, var(--background-base, #121212));\n  --text: var(--spice-text, var(--text-base, #fff));\n  --sub: var(--spice-subtext, var(--text-subdued, #b3b3b3));\n  --accent: var(--spice-button, var(--essential-bright-accent, #1ed760));\n  --shadow: var(--spice-shadow, #000);\n  --panel: var(\n    --spice-main-elevated,\n    var(--background-elevated-base, var(--spice-card, var(--surface)))\n  );\n  --hover: var(\n    --spice-highlight-elevated,\n    var(--background-elevated-highlight, var(--panel))\n  );\n  --line: color-mix(in srgb, var(--text) 12%, transparent);\n  --chip: color-mix(in srgb, var(--text) 9%, transparent);\n  --radius: var(--encore-corner-radius-base, 4px);\n  --round: var(--encore-border-radius-rounded, 9999px);\n  width: min(940px, 96vw);\n  height: min(720px, 94vh);\n  max-width: none;\n  max-height: none;\n  padding: 0;\n  border: 0;\n  border-radius: var(--encore-corner-radius-larger-2, 8px);\n  background: var(--surface);\n  color: var(--text);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--shadow) 45%, transparent);\n  overflow: hidden;\n  font-family: inherit;\n  font-size: 0.875rem;\n  line-height: 1.4;\n  text-align: start;\n  -webkit-app-region: no-drag;\n}\ndialog[open] {\n  display: flex;\n  flex-direction: column;\n}\ndialog::backdrop {\n  background: rgba(var(--spice-rgb-shadow, 0, 0, 0), 0.7);\n}\nheader,\nfooter,\n.row,\nnav,\n.title,\n.tabs,\n.fill {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\nheader,\nfooter {\n  flex-shrink: 0;\n  padding: 16px 24px;\n}\nheader {\n  border-bottom: 1px solid var(--line);\n}\nfooter {\n  border-top: 1px solid var(--line);\n  justify-content: space-between;\n}\nfooter .grow {\n  overflow-wrap: anywhere;\n  max-height: 70px;\n  overflow: auto;\n}\nh1,\nh2,\np {\n  margin: 0;\n}\nh1,\nh2 {\n  font-size: 1.375rem;\n  line-height: 1.25;\n  letter-spacing: -0.03em;\n}\n.logo {\n  display: flex;\n  color: var(--accent);\n}\nnav {\n  margin-inline: 20px auto;\n}\nbutton,\ninput,\nselect {\n  font: inherit;\n  color: inherit;\n  border: none;\n  margin: 0;\n}\nbutton,\nselect,\ninput[type="checkbox"] {\n  cursor: pointer;\n}\nbutton {\n  font-weight: 700;\n  background: transparent;\n  padding: 8px 16px;\n  border-radius: var(--round);\n  box-shadow: inset 0 0 0 1px var(--sub);\n}\nbutton:enabled:hover {\n  box-shadow: inset 0 0 0 1px var(--text);\n}\nbutton:disabled,\ninput:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--text);\n  outline-offset: 2px;\n}\nbutton.primary {\n  --fill: var(--accent);\n  padding: 12px 24px;\n  background: var(--fill);\n  color: #000;\n  color: contrast-color(var(--fill));\n  box-shadow: none;\n}\nbutton.primary:enabled:hover {\n  --fill: var(--spice-button-active, var(--accent));\n  transform: scale(1.03);\n  box-shadow: none;\n}\nnav button,\n.tabs button,\n.badge {\n  font-weight: 400;\n  background: var(--chip);\n  box-shadow: none;\n  padding: 6px 12px;\n  overflow-wrap: anywhere;\n}\n:is(nav, .tabs, .fill) button:enabled:hover,\n.ghost:enabled:hover {\n  background: color-mix(in srgb, var(--text) 16%, transparent);\n  box-shadow: none;\n  color: var(--text);\n}\n:is(nav, .tabs, .fill) button[aria-pressed="true"],\n:is(nav, .tabs, .fill) button[aria-pressed="true"]:hover {\n  background: var(--text);\n  color: var(--surface);\n}\n.tabs,\n.fill {\n  flex-wrap: wrap;\n}\n.tabs button,\n.badge {\n  padding: 6px 11px;\n  font-size: 0.8125rem;\n}\n.ghost,\n.link,\n.commit,\n.track {\n  box-shadow: none;\n}\n.ghost {\n  display: grid;\n  place-items: center;\n  flex: 0 0 32px;\n  height: 32px;\n  padding: 0;\n  color: var(--sub);\n}\n.link,\n.link:enabled:hover {\n  color: var(--sub);\n  font-size: 0.8125rem;\n  padding: 4px;\n  box-shadow: none;\n  white-space: nowrap;\n}\n.link:enabled:hover {\n  color: var(--text);\n  text-decoration: underline;\n}\nmain {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: 320px minmax(0, 1fr);\n}\naside,\narticle,\nsection {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 8px;\n}\naside,\narticle,\n.tracks {\n  overflow: auto;\n  min-height: 0;\n  scrollbar-width: thin;\n  scrollbar-color: color-mix(in srgb, var(--sub) 45%, transparent) transparent;\n}\naside,\narticle {\n  padding: 20px 24px;\n}\naside {\n  gap: 16px;\n  padding-block: 16px;\n  background: var(--spice-sidebar, var(--surface));\n  border-inline-end: 1px solid var(--line);\n}\narticle {\n  padding-bottom: 12px;\n}\naside section {\n  gap: 6px;\n}\n.fill:empty,\n#intent:empty {\n  display: none;\n}\nsection > label {\n  font-weight: 700;\n}\ninput:not([type="checkbox"]),\nselect {\n  width: 100%;\n  min-width: 0;\n  padding: 9px 12px;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  text-overflow: ellipsis;\n}\nselect:hover,\ninput:not([type="checkbox"]):enabled:hover {\n  border-color: var(--sub);\n}\noption {\n  background: var(--panel);\n  color: var(--text);\n}\ninput::placeholder {\n  color: var(--sub);\n}\ninput[type="checkbox"] {\n  appearance: none;\n  flex-shrink: 0;\n  display: grid;\n  place-items: center;\n  width: 18px;\n  height: 18px;\n  border-radius: var(--round);\n  border: 1.5px solid var(--sub);\n}\ninput[type="checkbox"]:checked {\n  background: var(--accent);\n  border-color: var(--accent);\n  color: #000;\n  color: contrast-color(var(--accent));\n}\n.track input:checked::after {\n  content: "";\n  width: 8px;\n  height: 4px;\n  border: solid currentColor;\n  border-width: 0 0 2px 2px;\n  transform: translateY(-1px) rotate(-45deg);\n}\n#track:not(:checked) {\n  background: var(--sub);\n}\n#track {\n  width: 32px;\n  justify-items: start;\n  padding: 0 2px;\n  border: none;\n}\n#track::after {\n  content: "";\n  background: var(--surface);\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n}\n#track:checked {\n  justify-items: end;\n}\n#track:checked::after {\n  background: currentColor;\n}\nsmall,\n.sub,\n.empty,\n.eyebrow,\n.reason {\n  font-size: 0.8125rem;\n  color: var(--sub);\n}\nsmall {\n  display: block;\n}\n.grow {\n  min-width: 0;\n  flex: 1;\n}\n.cut {\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  display: block;\n}\n.row,\n.title {\n  justify-content: space-between;\n}\n.art {\n  display: grid;\n  place-items: center;\n  height: 40px;\n  width: 40px;\n  flex-shrink: 0;\n  background: var(--panel);\n  border-radius: var(--radius);\n  color: var(--sub);\n  object-fit: cover;\n}\n.track,\n.seed {\n  gap: 12px;\n}\n.track,\n.commit {\n  display: flex;\n  width: 100%;\n  text-align: start;\n  padding: 8px;\n  font-weight: 400;\n  border-radius: var(--radius);\n  cursor: pointer;\n}\n.track:hover,\n.track:enabled:hover,\n.commit:enabled:hover {\n  background: var(--hover);\n  box-shadow: none;\n}\n.track label {\n  cursor: pointer;\n  gap: 12px;\n}\n.track b,\n.seed b {\n  font-size: 0.9375rem;\n  font-weight: 400;\n}\n.reason {\n  max-width: 34%;\n  text-align: end;\n}\n.tracks {\n  flex: 1;\n  padding-inline: 4px;\n  margin-inline: -12px;\n}\n.group {\n  position: sticky;\n  top: 0;\n  padding: 6px 4px 6px 8px;\n  background: var(--surface);\n  border-bottom: 1px solid var(--line);\n  z-index: 1;\n  font-weight: 700;\n}\n.group span {\n  color: var(--sub);\n  font-weight: 400;\n  margin-inline-start: 6px;\n}\n.title select {\n  width: auto;\n  max-width: 48%;\n  font-size: 0.8125rem;\n  padding: 6px;\n  background: transparent;\n  border-color: transparent;\n  color: var(--sub);\n}\n.title select:hover {\n  color: var(--text);\n  background: var(--panel);\n}\n.empty {\n  margin: auto;\n  text-align: center;\n  max-width: 310px;\n  line-height: 1.7;\n  padding: 30px 0;\n  font-size: 0.875rem;\n}\n.commit {\n  position: relative;\n  flex-direction: column;\n  padding: 10px 10px 10px 28px;\n}\n.commit > * {\n  max-width: 100%;\n}\n.commit::before,\n.commit::after {\n  content: "";\n  position: absolute;\n}\n.commit::before {\n  top: 16px;\n  left: 9px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--sub);\n}\n.commit:not(:last-child)::after {\n  top: 26px;\n  left: 12px;\n  height: calc(100% - 12px);\n  width: 2px;\n  background: var(--line);\n}\n.commit[aria-pressed="true"] {\n  background: var(--chip);\n  font-weight: 700;\n}\n.commit[aria-pressed="true"]::before {\n  background: var(--accent);\n}\n.commit small {\n  font-weight: 400;\n}\n.add {\n  color: color-mix(in srgb, var(--accent) 65%, var(--text));\n}\n.remove,\n.error {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification-error, var(--text-negative, red)) 56%,\n    var(--text)\n  );\n}\n.move {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification, var(--text-announcement, var(--sub))) 50%,\n    var(--text)\n  );\n}\ndialog:has(.confirm) {\n  width: min(524px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n}\nmain:has(.confirm) {\n  flex: auto;\n  display: block;\n  overflow: auto;\n}\nfooter:has(.status:empty):has(#actions:empty) {\n  display: none;\n}\n.confirm {\n  margin: auto;\n  max-width: 450px;\n  gap: 16px;\n  padding: 24px;\n  text-align: center;\n  overflow: auto;\n}\n.confirm p {\n  color: var(--sub);\n  overflow-wrap: anywhere;\n}\n.confirm .row {\n  justify-content: center;\n  flex-wrap: wrap;\n}\n@media (max-width: 740px) {\n  main {\n    display: block;\n    overflow: auto;\n  }\n  aside,\n  article {\n    overflow: visible;\n    padding: 16px;\n  }\n  aside {\n    gap: 12px;\n    border: none;\n  }\n  article {\n    min-height: 200px;\n  }\n  header,\n  footer {\n    padding: 12px 16px;\n  }\n  nav {\n    margin-inline-start: auto;\n  }\n  .tracks {\n    overflow: visible;\n  }\n  footer {\n    font-size: 0.8125rem;\n    flex-wrap: wrap;\n  }\n  #actions .row {\n    flex-wrap: wrap;\n  }\n}\n@media (max-width: 450px) {\n  .logo,\n  .reason {\n    display: none;\n  }\n  h1,\n  h2 {\n    font-size: 1.125rem;\n  }\n  nav button {\n    padding-inline: 9px;\n  }\n  footer .grow {\n    flex-basis: 100%;\n  }\n}\n@media (forced-colors: active) {\n  input[type="checkbox"],\n  #track {\n    appearance: auto;\n    background: none;\n    width: 18px;\n  }\n  input[type="checkbox"]::after,\n  #track::after {\n    display: none;\n  }\n}\n';
 
   // src/history.js
   var equalOrder = (a, b) => a.length === b.length && a.every((t, i) => t.uri === b[i].uri);
@@ -438,7 +438,7 @@
     };
   }
 
-  // src/main.js
+  // src/markup.js
   var logo = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 8v8M18 8c0 6-12 3-12 8"/></svg>';
   var closeIcon = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 2 12 12M14 2 2 14"/></svg>';
   var esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -450,10 +450,443 @@
     hour: "numeric",
     minute: "2-digit"
   });
-  var where = (uri) => isList(uri) ? uri : "";
-  var plural = (n) => n + " song" + (n === 1 ? "" : "s");
   var art = (t) => /^https:\/\/(?:i|image-cdn)\.scdn\.co\//.test(t.image) ? '<img alt="" class="art" loading="lazy" src="' + esc(t.image) + '">' : '<span class="art">\u266A</span>';
   var title = (t) => '<span class="grow"><b class="cut">' + esc(t.name) + '</b><small class="cut">' + esc(t.artists.join(", ")) + "</small></span>";
+
+  // src/preview.css
+  var preview_default = 'button.preview,\nbutton.preview:enabled:hover {\n  position: relative;\n  padding: 0;\n  flex: 0 0 40px;\n  width: 40px;\n  height: 40px;\n  box-shadow: none;\n  background: transparent;\n  border-radius: var(--radius);\n  overflow: hidden;\n}\nbutton.preview svg {\n  position: absolute;\n  inset: auto 2px 2px auto;\n  width: 19px;\n  height: 19px;\n  border-radius: 50%;\n  padding: 2px;\n  background: rgb(0 0 0 / 80%);\n  fill: white;\n}\n.preview:is(:hover, :focus-visible, [data-playing="true"]) svg {\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  padding: 8px;\n  background: rgb(0 0 0 / 60%);\n  border-radius: inherit;\n}\n.preview[data-playing="true"] .play,\n.preview:not([data-playing="true"]) .pause {\n  display: none;\n}\n.preview[data-playing="true"] svg {\n  fill: var(--accent);\n}\n.preview:disabled {\n  cursor: wait;\n}\n';
+
+  // src/preview.js
+  function createPreviews(S) {
+    const player = S.Player;
+    let pending, active, timer;
+    const playing = () => player.data?.item && player.isPlaying?.() ? player.data.item.uri : "";
+    function update(button2) {
+      const uri = button2.dataset.preview;
+      const on = playing() === uri;
+      const label = pending === uri ? "Starting preview" : on ? "Pause" : "Preview for 30 seconds in Spotify";
+      button2.dataset.playing = String(on);
+      button2.disabled = !!pending;
+      button2.title = label;
+      button2.setAttribute("aria-label", label + " \xB7 " + button2.dataset.name);
+    }
+    function sync() {
+      if (active && (playing() !== active.uri || active.id && player.data?.playbackId !== active.id)) {
+        clearTimeout(timer);
+        active = null;
+      }
+      for (const id of ["sonique-extension", "sonique-playlist"]) {
+        document.getElementById(id)?.shadowRoot?.querySelectorAll("[data-preview]").forEach(update);
+      }
+    }
+    function failed() {
+      S.showNotification("Sonique couldn\u2019t play this preview in Spotify.", true);
+    }
+    async function toggle(uri) {
+      if (pending || !isTrack(uri)) return;
+      try {
+        if (playing() === uri) {
+          await player.pause();
+          return;
+        }
+        pending = uri;
+        sync();
+        await player.playUri(uri);
+        for (let i = 0; i < 50 && playing() !== uri; ++i)
+          await new Promise((resolve) => setTimeout(resolve, 100));
+        if (playing() !== uri) return failed();
+        clearTimeout(timer);
+        active = { uri, id: player.data?.playbackId };
+        timer = setTimeout(async () => {
+          sync();
+          if (!active) return;
+          active = null;
+          try {
+            await player.pause();
+          } catch {
+            failed();
+          }
+          sync();
+        }, 3e4);
+      } catch {
+        failed();
+      } finally {
+        pending = null;
+        sync();
+      }
+    }
+    for (const event of ["songchange", "onplaypause"])
+      player.addEventListener?.(event, sync);
+    function attach(root) {
+      const style = document.createElement("style");
+      style.textContent = preview_default;
+      root.append(style);
+      root.addEventListener(
+        "click",
+        (event) => {
+          const button2 = event.target.closest("[data-preview]");
+          if (!button2) return;
+          event.stopPropagation();
+          toggle(button2.dataset.preview);
+        },
+        true
+      );
+    }
+    function button(track2) {
+      if (!player.playUri || !player.isPlaying || !player.pause || !isTrack(track2.uri))
+        return art(track2);
+      return `<button type="button" class="preview" data-preview="${esc(track2.uri)}" data-name="${esc(track2.name)}">${art(track2)}<svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4v16l13-8z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>`;
+    }
+    return { attach, button, sync };
+  }
+
+  // src/playlist.css
+  var playlist_default = ':host {\n  --ink: var(--spice-text, var(--text-base, #fff));\n  --muted: var(--spice-subtext, var(--text-subdued, #b3b3b3));\n  --accent: var(--spice-button, var(--essential-bright-accent, #1ed760));\n  --chip: color-mix(in srgb, var(--ink) 9%, transparent);\n  --radius: var(--encore-corner-radius-base, 4px);\n  display: block;\n  color: var(--ink);\n  font: inherit;\n  font-size: 0.875rem;\n  line-height: 1.4;\n  margin: 0 0 12px;\n  container-type: inline-size;\n}\n* {\n  box-sizing: border-box;\n}\n[hidden],\n:empty[role="status"],\n.details:empty,\n.panel:empty {\n  display: none;\n}\n.bar,\n.line,\n.song,\nlabel,\nbutton {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n.bar,\n.line {\n  flex-wrap: wrap;\n}\nbutton,\nselect,\ninput {\n  border: 0;\n  font: inherit;\n  color: var(--ink);\n  background: var(--chip);\n  cursor: pointer;\n  border-radius: var(--encore-border-radius-rounded, 9999px);\n  min-height: 32px;\n  padding: 6px 13px;\n}\nbutton svg {\n  width: 16px;\n  height: 16px;\n}\nbutton:hover,\nselect:hover,\ninput:hover,\n.song:hover {\n  background: color-mix(in srgb, var(--ink) 15%, transparent);\n}\nbutton[aria-expanded="true"]:not(.link) {\n  background: var(--ink);\n  color: var(--spice-main, #121212);\n}\nbutton:focus-visible,\nselect:focus-visible,\ninput:focus-visible {\n  outline: 2px solid var(--ink);\n  outline-offset: 1px;\n}\n.link {\n  background: transparent;\n  color: var(--muted);\n  font-weight: 700;\n  padding-inline: 6px;\n  font-size: 0.8125rem;\n}\n.link:hover,\n.link[aria-expanded="true"] {\n  text-decoration: underline;\n  background: transparent;\n  color: var(--ink);\n}\n[data-more],\n[data-refresh],\n[data-next] {\n  margin-inline-start: auto;\n}\n.panel {\n  margin-block: 12px;\n  color: var(--muted);\n}\n.line {\n  margin-block-end: 8px;\n}\nlabel {\n  max-width: 100%;\n  white-space: nowrap;\n}\nselect,\ninput {\n  min-width: 0;\n  width: min(300px, 48cqw);\n  text-overflow: ellipsis;\n  border-radius: var(--radius);\n}\ninput {\n  cursor: text;\n}\ninput::placeholder {\n  color: var(--muted);\n}\noption {\n  background: var(--spice-main, #121212);\n  color: var(--ink);\n}\n.song {\n  gap: 12px;\n  padding: 8px 16px;\n  border-radius: var(--radius);\n  color: var(--ink);\n}\n.song:hover {\n  background: var(--chip);\n}\n.grow {\n  flex: 1;\n  min-width: 0;\n}\n.art {\n  width: 40px;\n  height: 40px;\n  background: var(--chip);\n  display: grid;\n  place-items: center;\n  border-radius: var(--radius);\n  object-fit: cover;\n}\n.cut {\n  display: block;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  white-space: nowrap;\n}\nb {\n  font-size: 1rem;\n  font-weight: 400;\n}\nsmall,\n.reason {\n  color: var(--muted);\n  font-size: 0.875rem;\n}\n.reason {\n  max-width: 30%;\n  margin-inline-end: 16px;\n}\n.song button:not(.link, .preview),\n[data-save] {\n  background: transparent;\n  box-shadow: inset 0 0 0 1px var(--muted);\n  font-weight: 700;\n  padding: 5px 16px;\n}\n.song button:not(.link, .preview):hover,\n[data-save]:hover {\n  box-shadow: inset 0 0 0 1px var(--ink);\n}\n.song button.confirm {\n  background: var(--accent);\n  color: black;\n  color: contrast-color(var(--accent));\n  box-shadow: none;\n}\n.details {\n  max-height: 224px;\n  overflow: auto;\n  scrollbar-width: thin;\n}\n.added {\n  color: color-mix(in srgb, var(--accent) 65%, var(--ink));\n}\n.removed {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification-error, #e91429) 55%,\n    var(--ink)\n  );\n}\n.moved {\n  color: color-mix(in srgb, var(--spice-notification, #2e77d0) 50%, var(--ink));\n}\n[role="status"] {\n  overflow-wrap: anywhere;\n  margin-block: 8px;\n}\n@container (max-width:480px) {\n  .line label {\n    width: 100%;\n  }\n  .line select {\n    flex: 1;\n  }\n  .reason {\n    display: none;\n  }\n  .song {\n    padding-inline: 4px;\n    gap: 8px;\n  }\n  button {\n    padding-inline: 10px;\n  }\n  .bar {\n    gap: 4px;\n  }\n  b {\n    font-size: 0.875rem;\n  }\n  .song button:not(.link, .preview) {\n    padding-inline: 10px;\n  }\n}\n';
+
+  // src/playlist.js
+  var rowSelector = '.main-trackList-trackListRow, [data-testid="tracklist-row"]';
+  var gridSelector = '.main-trackList-trackList, [data-testid="playlist-tracklist"]';
+  var pageSelector = '.playlist-playlist-page, [data-testid="playlist-page"]';
+  function rowUri(row) {
+    const link = row.querySelector('a[href*="/track/"], a[href*="/episode/"]');
+    const match = link?.getAttribute("href")?.match(/\/(track|episode)\/([a-zA-Z0-9]+)/);
+    if (match) return "spotify:" + match[1] + ":" + match[2];
+    if (row.dataset.uri) return row.dataset.uri;
+    const key = Object.keys(row).find((k) => k.startsWith("__reactFiber$"));
+    if (!key) return;
+    let node = row[key];
+    const props = row[key.replace("__reactFiber$", "__reactProps$")];
+    if (props && node?.alternate?.memoizedProps === props) node = node.alternate;
+    for (let level = 0; node && level < 12; level++, node = node.return) {
+      const props2 = node.memoizedProps;
+      const uri = props2?.uri ?? props2?.track?.uri ?? props2?.item?.uri;
+      if (/^spotify:(track|episode):/.test(uri)) return uri;
+    }
+  }
+  function markers(tracks, changes) {
+    const labels = /* @__PURE__ */ new Map();
+    const added = new Set(changes.added);
+    const moved = new Map(changes.moved.map((m) => [m.track, m.from + 1]));
+    for (const t of tracks) {
+      const label = added.has(t) ? "+ Added" : moved.has(t) ? "\u2195 From " + moved.get(t) : "";
+      labels.set(
+        t.uri,
+        labels.has(t.uri) && labels.get(t.uri) !== label ? "" : label
+      );
+    }
+    return labels;
+  }
+  function paint(grid, labels) {
+    if (!grid) return;
+    for (const row of grid.querySelectorAll(rowSelector)) {
+      const label = labels?.get(rowUri(row));
+      const cell = row.querySelector(".main-trackList-rowSectionStart");
+      if (cell && label && cell.dataset.soniqueLabel !== label)
+        cell.dataset.soniqueLabel = label;
+      else if (!label && cell?.hasAttribute("data-sonique-label"))
+        cell.removeAttribute("data-sonique-label");
+      if (label) {
+        if (row.dataset.soniqueChange !== label)
+          row.dataset.soniqueChange = label;
+      } else if (row.hasAttribute("data-sonique-change")) {
+        row.removeAttribute("data-sonique-change");
+      }
+    }
+  }
+  function playlistView({ api, history, open, run, current, previews }, uri, host) {
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>${playlist_default}</style>
+    <div class="bar">
+      <button data-mode="changes" aria-expanded="false">${logo}Changes</button>
+      <button data-mode="suggestions" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="m6 2 1.65 4.35L12 8l-4.35 1.65L6 14l-1.65-4.35L0 8l4.35-1.65zM13 0l.8 2.2L16 3l-2.2.8L13 6l-.8-2.2L10 3l2.2-.8z"/></svg>Suggestions</button>
+      <button class="link" data-more hidden></button>
+    </div>
+    <div class="panel"></div>`;
+    previews.attach(root);
+    const q = (selector) => root.querySelector(selector);
+    const panel = q(".panel");
+    const more = q("[data-more]");
+    let mode, request = 0, list, tracks, versions, labels, grid, library, suggestions, offset = 0, saving = false;
+    const live = () => {
+      const page = host.closest(pageSelector);
+      return host.isConnected && page && current() === uri && (!page.dataset.testUri || page.dataset.testUri === uri);
+    };
+    const mark = (next) => {
+      labels = next;
+      paint(grid, labels);
+    };
+    const message = (text) => {
+      panel.innerHTML = '<div role="status"></div>';
+      q("[role=status]").textContent = text;
+    };
+    function changes(index) {
+      const base = versions[index];
+      if (!base) {
+        panel.innerHTML = '<div class="line">Save a first version to compare future edits.<button data-save>Save version</button></div>';
+        return;
+      }
+      const delta = diff(base.tracks, tracks);
+      mark(markers(tracks, delta));
+      const groups = [
+        ["added", "+", delta.added],
+        ["removed", "\u2212", delta.removed],
+        ["moved", "\u2195", delta.moved.map((x) => x.track)]
+      ];
+      const counts = groups.filter(([, , items]) => items.length).map(
+        ([type, symbol, items]) => `<button class="link ${type}" data-group="${type}" aria-expanded="false">${symbol}${items.length} ${type}</button>`
+      ).join("");
+      panel.innerHTML = `<div class="line"><label>Compare with
+      <select aria-label="Compare playlist with">${versions.map(
+        (v, i) => option(
+          String(i),
+          `v${i + 1} \xB7 ${v.message} \xB7 ${stamp(v.time)}`,
+          String(index)
+        )
+      ).reverse().join("")}</select></label>
+      ${counts || "No changes"}
+      <button class="link" data-refresh>Refresh</button></div><div class="details"></div>`;
+      for (const [type, symbol, items] of groups) {
+        const button = q(`[data-group="${type}"]`);
+        if (!button) continue;
+        button.onclick = () => {
+          const show2 = button.getAttribute("aria-expanded") !== "true";
+          for (const b of root.querySelectorAll("[data-group]"))
+            b.setAttribute("aria-expanded", String(b === button && show2));
+          q(".details").innerHTML = show2 ? items.map(
+            (t, i) => `<div class="song"><span class="${type}">${type === "moved" ? delta.moved[i].from + 1 + " \u2192 " + (delta.moved[i].to + 1) : symbol}</span>${title(t)}</div>`
+          ).join("") : "";
+        };
+      }
+    }
+    function results() {
+      const { tracks: matches } = recommend({
+        ...library,
+        existing: tracks,
+        source: "Both",
+        prompt: q("input").value,
+        related: /* @__PURE__ */ new Set()
+      });
+      if (offset >= matches.length) offset = 0;
+      suggestions = matches.slice(offset, offset + 4);
+      q("[data-next]").hidden = matches.length <= 4;
+      renderSuggestions();
+    }
+    function renderSuggestions(confirmIndex) {
+      q(".songs").innerHTML = suggestions.map(
+        (t, i) => `<div class="song">${previews.button(t)}${title(t)}${confirmIndex === i ? `<button class="confirm" data-confirm="${i}">Confirm add</button><button class="link" data-cancel>Cancel</button>` : `<span class="reason cut">${esc(t.reason)}</span><button data-add="${i}" aria-label="Add ${esc(t.name)}">Add</button>`}</div>`
+      ).join("") || "No matches. Try a different mood or artist.";
+      previews.sync();
+    }
+    function suggest() {
+      offset = 0;
+      panel.innerHTML = `<div class="line"><input maxlength="140" placeholder="Mood, activity or artist" aria-label="Filter suggestions"><button class="link" data-next>Show more</button></div><div class="songs"></div><div role="status"></div>`;
+      q("[role=status]").textContent = library.warnings.join(" \xB7 ");
+      q("input").oninput = () => {
+        offset = 0;
+        results();
+      };
+      q("[data-next]").onclick = () => {
+        offset += 4;
+        results();
+      };
+      results();
+    }
+    async function show(next, baseId) {
+      const token = ++request;
+      mode = next;
+      if (labels) mark(null);
+      versions = library = suggestions = null;
+      for (const button of root.querySelectorAll("[data-mode]"))
+        button.setAttribute(
+          "aria-expanded",
+          String(button.dataset.mode === mode)
+        );
+      more.hidden = !mode;
+      more.textContent = mode === "changes" ? "Version history" : "Open builder";
+      panel.replaceChildren();
+      if (!mode) return;
+      message(mode === "changes" ? "Checking versions\u2026" : "Finding songs\u2026");
+      try {
+        const [metadata, now] = await Promise.all([
+          api.metadata(uri),
+          api.contents(uri)
+        ]);
+        if (token !== request || !live()) return;
+        list = { ...metadata, uri };
+        tracks = now;
+        if (mode === "changes") {
+          const saved = await history.versions(uri);
+          if (token !== request || !live()) return;
+          versions = saved;
+          const selected = versions.findIndex((v) => v.id === baseId);
+          const latest = versions.length - 1;
+          changes(
+            selected >= 0 ? selected : latest > 0 && equalOrder(versions[latest].tracks, tracks) ? latest - 1 : latest
+          );
+        } else {
+          if (metadata.canAdd === false || metadata.canEditItems === false)
+            return message("This playlist is read only.");
+          const data = await api.library();
+          if (token !== request || !live()) return;
+          library = data;
+          suggest();
+        }
+      } catch (e) {
+        if (token === request) message(e.message);
+      }
+    }
+    async function save(track2) {
+      saving = true;
+      host.inert = true;
+      try {
+        const baseline = await api.contents(uri);
+        if (!live()) return;
+        if (!track2) {
+          await history.save(list, baseline);
+          return await show("changes");
+        }
+        if (!equalOrder(baseline, tracks)) {
+          await show("suggestions");
+          if (q(".songs"))
+            q("[role=status]").textContent = "Playlist changed. Review the refreshed suggestions.";
+          return;
+        }
+        await history.save(list, baseline, "Before Sonique update");
+        if (!live()) return;
+        const after = await api.append(list, baseline, [track2]);
+        await history.save(list, after, "Added " + track2.name);
+        tracks = after;
+        offset = 0;
+        results();
+        q("[role=status]").textContent = "Added " + track2.name;
+      } catch (e) {
+        message(
+          (track2 ? "Check the playlist before retrying. " : "") + e.message
+        );
+      } finally {
+        saving = false;
+        host.inert = false;
+      }
+    }
+    root.addEventListener("change", (e) => {
+      if (e.target.matches("select")) changes(Number(e.target.value));
+    });
+    root.addEventListener("click", (e) => {
+      const button = e.target.closest("button");
+      if (!button || !live() || saving) return;
+      const d = button.dataset;
+      if (d.mode) return show(mode === d.mode ? null : d.mode);
+      if ("more" in d)
+        return open({ tab: mode === "changes" ? "History" : "Build", uri });
+      if ("refresh" in d) return show(mode, versions[q("select").value].id);
+      if ("save" in d) return run(() => save());
+      if ("add" in d) {
+        renderSuggestions(Number(d.add));
+        q("[data-confirm]").focus({ preventScroll: true });
+      }
+      if ("cancel" in d) renderSuggestions();
+      if ("confirm" in d) return run(() => save(suggestions[Number(d.confirm)]));
+    });
+    const rows = new MutationObserver(() => {
+      if (labels) paint(grid, labels);
+    });
+    return {
+      bind(next) {
+        if (grid === next) return;
+        rows.disconnect();
+        paint(grid, null);
+        grid = next;
+        if (!grid) return;
+        if (labels) paint(grid, labels);
+        rows.observe(grid, {
+          childList: true,
+          subtree: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ["href", "data-uri", "aria-rowindex"]
+        });
+      },
+      reset() {
+        if (mode && !saving) show(mode);
+      }
+    };
+  }
+  function mountPlaylists(deps, dialog) {
+    const style = document.createElement("style");
+    style.textContent = `
+    [data-sonique-change] {
+      --sonique-tone: var(--spice-button, #1ed760);
+      box-shadow: inset 3px 0 var(--sonique-tone);
+      background-color: color-mix(in srgb, var(--sonique-tone) 8%, transparent);
+    }
+    [data-sonique-change^="\u2195"] { --sonique-tone: var(--spice-notification, #2e77d0); }
+    [data-sonique-change] [data-sonique-label]::after {
+      content: attr(data-sonique-label);
+      color: color-mix(in srgb, var(--sonique-tone) 65%, var(--spice-text, white));
+      font-size: .75rem;
+      white-space: nowrap;
+      margin-inline-start: auto;
+    }
+    @container tracklist-row-start (max-width: 240px) {
+      [data-sonique-change] [data-sonique-label]::after {display:none}
+    }`;
+    document.head.append(style);
+    let host, view, uri, scheduled = false, boundGrid;
+    function sync() {
+      scheduled = false;
+      const next = deps.current();
+      const mounted = host?.closest(pageSelector);
+      if (mounted?.isConnected && uri === next && boundGrid?.isConnected && mounted.contains(boundGrid) && (!mounted.dataset.testUri || mounted.dataset.testUri === uri))
+        return;
+      const page = next && [...document.querySelectorAll(pageSelector)].find(
+        (el) => !el.dataset.testUri || el.dataset.testUri === next
+      );
+      const grid = page && [...page.querySelectorAll(gridSelector)].find(
+        (el) => !el.closest('[data-testid="recommended-track"]')
+      );
+      const anchor = grid || page && page.querySelector(
+        '.playlist-playlist-emptyStateContainer, [data-testid="recommended-track"]'
+      );
+      if (host && (uri !== next || !page || !page.contains(host) || !anchor)) {
+        view.bind(null);
+        host.remove();
+        boundGrid = host = view = null;
+      }
+      if (!anchor) return;
+      if (!host) {
+        host = document.createElement("div");
+        host.id = "sonique-playlist";
+        uri = next;
+        view = playlistView(deps, uri, host);
+      }
+      const spacing = anchor.closest(".contentSpacing");
+      let before = anchor;
+      if (spacing && spacing !== anchor && page.contains(spacing))
+        while (before.parentElement !== spacing) before = before.parentElement;
+      if (before.previousElementSibling !== host) before.before(host);
+      boundGrid = grid;
+      view.bind(grid);
+    }
+    function schedule() {
+      if (scheduled || !host && !deps.current()) return;
+      scheduled = true;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(sync);
+      else window.setTimeout(sync, 0);
+    }
+    deps.route?.listen?.(schedule);
+    new MutationObserver(schedule).observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["data-test-uri"]
+    });
+    dialog.addEventListener("close", () => view?.reset());
+    sync();
+  }
+
+  // src/main.js
+  var where = (uri) => isList(uri) ? uri : "";
+  var plural = (n) => n + " song" + (n === 1 ? "" : "s");
   async function start(S) {
     const api = spotify(S), history = await openHistory(S.Platform.username);
     const host = document.createElement("div");
@@ -461,11 +894,13 @@
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = "<style>" + ui_default + '</style><dialog part="dialog" aria-label="Sonique playlist tools"></dialog>';
     document.body.append(host);
+    const previews = createPreviews(S);
+    previews.attach(root);
     const $ = (s) => root.querySelector(s);
     const dialog = $("dialog");
     let session, busy = false, watching = false;
     const current = () => where(
-      "spotify:playlist:" + (S.Platform.History.location.pathname.match(
+      "spotify:playlist:" + (S.Platform.History?.location?.pathname?.match(
         /^\/playlist\/([a-zA-Z0-9]+)/
       )?.[1] || "")
     );
@@ -692,8 +1127,9 @@
       <div class="row"><small>${plural(s.proposals.length)}${s.uri ? " \xB7 Excludes songs already in this playlist" : ""}</small><button class="link" data-do="all">${s.checked.size ? "Clear all" : "Select all"}</button></div>
       ${s.proposals.length ? `<div class="tracks">${[...groups].map(
         ([group, tracks], i) => `<div class="group row"><div class="cut">${esc(group)}<span>${tracks.length}</span></div><button class="link" data-group="${i}">${tracks.every((t) => s.checked.has(t.uri)) ? "Clear" : "Select"}</button></div>
-        ${tracks.map((t) => `<label part="track" class="row track">${art(t)}${title(t)}${t.reason === group ? "" : `<span class="reason cut">${esc(t.reason)}</span>`}<input type="checkbox" data-uri="${esc(t.uri)}" ${s.checked.has(t.uri) ? "checked" : ""}></label>`).join("")}`
+        ${tracks.map((t) => `<div part="track" class="row track">${previews.button(t)}<label class="row grow">${title(t)}${t.reason === group ? "" : `<span class="reason cut">${esc(t.reason)}</span>`}<input type="checkbox" data-uri="${esc(t.uri)}" ${s.checked.has(t.uri) ? "checked" : ""}></label></div>`).join("")}`
       ).join("")}</div>` : '<div class="empty">No new matches. Try another category, a different prompt, or both sources.</div>'}`;
+      previews.sync();
       updateFooter(s);
     }
     function updateFooter(s) {
@@ -947,6 +1383,18 @@
         if (d.do === "apply" || d.do === "fork") return apply(s, d.do === "fork");
       });
     });
+    mountPlaylists(
+      {
+        api,
+        history,
+        current,
+        open,
+        run,
+        previews,
+        route: S.Platform.History
+      },
+      dialog
+    );
     const button = new S.Topbar.Button(
       "Sonique \xB7 playlist builder & history",
       logo,

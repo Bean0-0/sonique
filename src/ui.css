@@ -361,6 +361,10 @@ small {
   background: var(--hover);
   box-shadow: none;
 }
+.track label {
+  cursor: pointer;
+  gap: 12px;
+}
 .track b,
 .seed b {
   font-size: 0.9375rem;
