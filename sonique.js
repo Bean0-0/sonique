@@ -1,6 +1,6 @@
 (() => {
   // src/ui.css
-  var ui_default = ':host {\n  all: initial;\n  color-scheme: dark;\n}\n* {\n  box-sizing: border-box;\n}\ndialog {\n  width: min(900px, 96vw);\n  height: min(700px, 93vh);\n  max-width: none;\n  max-height: none;\n  padding: 0;\n  border: 1px solid #38383c;\n  background: #161619;\n  color: #f8f8fb;\n  box-shadow: 0 26px 100px #0009;\n  overflow: hidden;\n  border-radius: 18px;\n  font:\n    14px/1.45 "SpotifyMixUI",\n    "Segoe UI",\n    sans-serif;\n  --mint: #9df2c7;\n  --sub: #a7a7b2;\n  --line: #303035;\n}\ndialog[open] {\n  display: flex;\n  flex-direction: column;\n}\ndialog::backdrop {\n  background: #08080ac2;\n  backdrop-filter: blur(5px);\n}\nheader,\nfooter,\n.row,\nnav,\n.title,\n.tabs,\n.art,\n.fill,\n.badge {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\nheader,\nfooter {\n  padding: 14px 22px;\n  justify-content: space-between;\n  flex-shrink: 0;\n  background: #1c1c20;\n}\nheader {\n  border-bottom: 1px solid var(--line);\n}\nfooter {\n  border-top: 1px solid var(--line);\n  min-height: 72px;\n}\nfooter .grow {\n  overflow-wrap: anywhere;\n  max-height: 70px;\n  overflow: auto;\n}\nh1,\nh2,\nh3,\np {\n  margin: 0;\n}\nh1 {\n  font-size: 22px;\n  letter-spacing: -0.8px;\n}\nh2 {\n  font-size: 22px;\n  line-height: 1.25;\n  letter-spacing: -0.55px;\n}\nh3 {\n  font-size: 15px;\n}\n.logo {\n  display: grid;\n  place-items: center;\n  width: 34px;\n  height: 34px;\n  color: #15261e;\n  background: var(--mint);\n  border-radius: 10px;\n}\nnav,\n.tabs {\n  border-radius: 10px;\n  background: #111113;\n  padding: 4px;\n  gap: 3px;\n}\nbutton,\ninput,\nselect {\n  font: inherit;\n  color: inherit;\n  border: none;\n}\nbutton,\nselect,\ninput[type="checkbox"] {\n  cursor: pointer;\n}\nbutton {\n  font-weight: 650;\n  background: #303035;\n  padding: 9px 13px;\n  border-radius: 9px;\n  transition: background 0.13s;\n  color: #f7f7fa;\n}\nbutton:hover:not(:disabled) {\n  background: #46464d;\n}\nbutton:disabled {\n  opacity: 0.43;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--mint);\n  outline-offset: 2px;\n}\nbutton.primary {\n  background: var(--mint);\n  color: #0f241c;\n  padding: 12px 19px;\n  border-radius: 24px;\n}\nbutton.primary:hover:not(:disabled) {\n  background: #c0ffdf;\n}\nnav button,\n.tabs button,\n.ghost,\n.link {\n  background: transparent;\n  color: var(--sub);\n  padding: 7px 14px;\n}\nnav button.active,\n.tabs button.active {\n  background: #343438;\n  color: white;\n}\n.tabs button {\n  font-size: 12px;\n  flex: 1;\n  padding: 7px 4px;\n  white-space: nowrap;\n}\n.ghost {\n  font-size: 21px;\n  padding: 2px 11px;\n}\n.link {\n  font-size: 12px;\n  color: var(--mint);\n  padding: 5px;\n}\nmain {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: 304px minmax(0, 1fr);\n}\naside,\narticle {\n  display: flex;\n  flex-direction: column;\n  gap: 18px;\n  min-width: 0;\n  min-height: 0;\n  padding: 22px;\n  overflow: auto;\n  scrollbar-width: thin;\n}\naside {\n  border-right: 1px solid var(--line);\n  background: #1b1b1f;\n}\narticle {\n  gap: 12px;\n  padding-bottom: 14px;\n}\nsection {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  min-width: 0;\n}\nsection > label,\n.eyebrow {\n  font-size: 11px;\n  letter-spacing: 1.2px;\n  text-transform: uppercase;\n  font-weight: 750;\n  color: #b5b5c0;\n}\ninput:not([type="checkbox"]),\nselect {\n  width: 100%;\n  min-width: 0;\n  padding: 10px 11px;\n  background: #252529;\n  border: 1px solid #39393e;\n  border-radius: 9px;\n}\ninput::placeholder {\n  color: #9e9ea8;\n}\ninput[type="checkbox"] {\n  accent-color: var(--mint);\n  width: 16px;\n  height: 16px;\n  margin: 0;\n  flex-shrink: 0;\n}\nsmall,\n.sub,\n.empty {\n  font-size: 12px;\n  color: var(--sub);\n}\nsmall {\n  display: block;\n}\n.grow {\n  min-width: 0;\n  flex: 1;\n}\n.cut {\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  display: block;\n}\n.row {\n  justify-content: space-between;\n}\n.fill {\n  align-items: flex-start;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.badge {\n  display: inline-flex;\n  border-radius: 20px;\n  padding: 4px 9px;\n  background: #273b34;\n  color: var(--mint);\n  font-weight: 600;\n  font-size: 12px;\n}\n.seed {\n  padding: 10px;\n  border: 1px solid #3b574a;\n  background: linear-gradient(120deg, #243d32, #222b29);\n  border-radius: 12px;\n}\n.art {\n  height: 39px;\n  width: 39px;\n  flex-shrink: 0;\n  background: linear-gradient(140deg, #5e5483, #30413c);\n  border-radius: 5px;\n  justify-content: center;\n  color: #eee;\n  object-fit: cover;\n}\n.track {\n  padding: 8px 6px;\n  border-radius: 7px;\n  cursor: pointer;\n  gap: 11px;\n}\n.track:hover,\n.commit:hover {\n  background: #232329;\n}\n.track b,\n.seed b {\n  font-size: 13px;\n  font-weight: 600;\n}\n.track small,\n.seed small {\n  margin-top: 2px;\n}\n.track .reason {\n  max-width: 34%;\n  text-align: right;\n  font-size: 12px;\n  color: var(--sub);\n}\n.tracks {\n  overflow: auto;\n  min-height: 0;\n  flex: 1;\n  scrollbar-width: thin;\n}\n.group {\n  position: sticky;\n  top: 0;\n  padding: 10px 6px;\n  background: #161619;\n  z-index: 1;\n  color: #d7d7de;\n  font-weight: 600;\n  font-size: 12px;\n  letter-spacing: 0.2px;\n}\n.group span {\n  color: var(--sub);\n  margin-left: 5px;\n}\n.title {\n  justify-content: space-between;\n}\n.title select {\n  width: auto;\n  max-width: 45%;\n  font-size: 12px;\n  padding: 7px;\n}\n.empty {\n  margin: auto;\n  text-align: center;\n  max-width: 310px;\n  line-height: 1.7;\n  padding: 30px 0;\n  font-size: 14px;\n}\n.commit {\n  display: block;\n  width: 100%;\n  text-align: left;\n  background: transparent;\n  position: relative;\n  padding: 10px 10px 10px 28px;\n}\n.commit:before {\n  content: "";\n  position: absolute;\n  top: 16px;\n  left: 9px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--sub);\n}\n.commit:after {\n  content: "";\n  position: absolute;\n  top: 26px;\n  left: 12px;\n  height: calc(100% - 12px);\n  width: 2px;\n  background: #404045;\n}\n.commit:last-child:after {\n  display: none;\n}\n.commit.active {\n  background: #293530;\n}\n.commit.active:before {\n  background: var(--mint);\n}\n.commit small {\n  font-weight: 400;\n}\n.add {\n  color: var(--mint);\n}\n.remove,\n.error {\n  color: #ffaaa4;\n}\n.move {\n  color: #beaafc;\n}\n.status {\n  font-size: 13px;\n}\n.confirm {\n  margin: auto;\n  max-width: 450px;\n  gap: 16px;\n  padding: 24px;\n  text-align: center;\n}\n.confirm p {\n  color: #c1c1cb;\n  overflow-wrap: anywhere;\n}\n.confirm .row {\n  justify-content: center;\n}\n@media (max-width: 700px) {\n  main {\n    grid-template-columns: minmax(0, 1fr);\n    display: block;\n    overflow: auto;\n  }\n  aside,\n  article {\n    overflow: visible;\n    padding: 15px;\n  }\n  aside {\n    gap: 12px;\n  }\n  article {\n    min-height: 200px;\n  }\n  header,\n  footer {\n    padding: 10px;\n  }\n  nav button {\n    padding: 7px 10px;\n  }\n  .tracks {\n    overflow: visible;\n  }\n  .logo {\n    display: none;\n  }\n  footer {\n    font-size: 12px;\n  }\n}\n';
+  var ui_default = '/* Inherit the client font and live theme tokens across the shadow boundary. */\n:host {\n  font-family: inherit;\n}\n* {\n  box-sizing: border-box;\n}\ndialog {\n  --surface: var(--spice-main, var(--background-base, #121212));\n  --text: var(--spice-text, var(--text-base, #fff));\n  --sub: var(--spice-subtext, var(--text-subdued, #b3b3b3));\n  --accent: var(--spice-button, var(--essential-bright-accent, #1ed760));\n  --shadow: var(--spice-shadow, #000);\n  --panel: var(\n    --spice-main-elevated,\n    var(--background-elevated-base, var(--spice-card, var(--surface)))\n  );\n  --hover: var(\n    --spice-highlight-elevated,\n    var(--background-elevated-highlight, var(--panel))\n  );\n  --line: color-mix(in srgb, var(--text) 12%, transparent);\n  --chip: color-mix(in srgb, var(--text) 9%, transparent);\n  --radius: var(--encore-corner-radius-base, 4px);\n  --round: var(--encore-border-radius-rounded, 9999px);\n  width: min(940px, 96vw);\n  height: min(720px, 94vh);\n  max-width: none;\n  max-height: none;\n  padding: 0;\n  border: 0;\n  border-radius: var(--encore-corner-radius-larger-2, 8px);\n  background: var(--surface);\n  color: var(--text);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--shadow) 45%, transparent);\n  overflow: hidden;\n  font-family: inherit;\n  font-size: 0.875rem;\n  line-height: 1.4;\n  text-align: start;\n  -webkit-app-region: no-drag;\n}\ndialog[open] {\n  display: flex;\n  flex-direction: column;\n}\ndialog::backdrop {\n  background: rgba(var(--spice-rgb-shadow, 0, 0, 0), 0.7);\n}\nheader,\nfooter,\n.row,\nnav,\n.title,\n.tabs,\n.fill {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\nheader,\nfooter {\n  flex-shrink: 0;\n  padding: 16px 24px;\n}\nheader {\n  border-bottom: 1px solid var(--line);\n}\nfooter {\n  border-top: 1px solid var(--line);\n  justify-content: space-between;\n}\nfooter .grow {\n  overflow-wrap: anywhere;\n  max-height: 70px;\n  overflow: auto;\n}\nh1,\nh2,\np {\n  margin: 0;\n}\nh1,\nh2 {\n  font-size: 1.375rem;\n  line-height: 1.25;\n  letter-spacing: -0.03em;\n}\n.logo {\n  display: flex;\n  color: var(--accent);\n}\nnav {\n  margin-inline: 20px auto;\n}\nbutton,\ninput,\nselect {\n  font: inherit;\n  color: inherit;\n  border: none;\n  margin: 0;\n}\nbutton,\nselect,\ninput[type="checkbox"] {\n  cursor: pointer;\n}\nbutton {\n  font-weight: 700;\n  background: transparent;\n  padding: 8px 16px;\n  border-radius: var(--round);\n  box-shadow: inset 0 0 0 1px var(--sub);\n}\nbutton:enabled:hover {\n  box-shadow: inset 0 0 0 1px var(--text);\n}\nbutton:disabled,\ninput:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--text);\n  outline-offset: 2px;\n}\nbutton.primary {\n  --fill: var(--accent);\n  padding: 12px 24px;\n  background: var(--fill);\n  color: #000;\n  color: contrast-color(var(--fill));\n  box-shadow: none;\n}\nbutton.primary:enabled:hover {\n  --fill: var(--spice-button-active, var(--accent));\n  transform: scale(1.03);\n  box-shadow: none;\n}\nnav button,\n.tabs button,\n.badge {\n  font-weight: 400;\n  background: var(--chip);\n  box-shadow: none;\n  padding: 6px 12px;\n  overflow-wrap: anywhere;\n}\n:is(nav, .tabs, .fill) button:enabled:hover,\n.ghost:enabled:hover {\n  background: color-mix(in srgb, var(--text) 16%, transparent);\n  box-shadow: none;\n  color: var(--text);\n}\n:is(nav, .tabs, .fill) button[aria-pressed="true"],\n:is(nav, .tabs, .fill) button[aria-pressed="true"]:hover {\n  background: var(--text);\n  color: var(--surface);\n}\n.tabs,\n.fill {\n  flex-wrap: wrap;\n}\n.tabs button,\n.badge {\n  padding: 6px 11px;\n  font-size: 0.8125rem;\n}\n.ghost,\n.link,\n.commit,\n.track {\n  box-shadow: none;\n}\n.ghost {\n  display: grid;\n  place-items: center;\n  flex: 0 0 32px;\n  height: 32px;\n  padding: 0;\n  color: var(--sub);\n}\n.link,\n.link:enabled:hover {\n  color: var(--sub);\n  font-size: 0.8125rem;\n  padding: 4px;\n  box-shadow: none;\n  white-space: nowrap;\n}\n.link:enabled:hover {\n  color: var(--text);\n  text-decoration: underline;\n}\nmain {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: 320px minmax(0, 1fr);\n}\naside,\narticle,\nsection {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 8px;\n}\naside,\narticle,\n.tracks {\n  overflow: auto;\n  min-height: 0;\n  scrollbar-width: thin;\n  scrollbar-color: color-mix(in srgb, var(--sub) 45%, transparent) transparent;\n}\naside,\narticle {\n  padding: 20px 24px;\n}\naside {\n  gap: 16px;\n  padding-block: 16px;\n  background: var(--spice-sidebar, var(--surface));\n  border-inline-end: 1px solid var(--line);\n}\narticle {\n  padding-bottom: 12px;\n}\naside section {\n  gap: 6px;\n}\n.fill:empty,\n#intent:empty {\n  display: none;\n}\nsection > label {\n  font-weight: 700;\n}\ninput:not([type="checkbox"]),\nselect {\n  width: 100%;\n  min-width: 0;\n  padding: 9px 12px;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  text-overflow: ellipsis;\n}\nselect:hover,\ninput:not([type="checkbox"]):enabled:hover {\n  border-color: var(--sub);\n}\noption {\n  background: var(--panel);\n  color: var(--text);\n}\ninput::placeholder {\n  color: var(--sub);\n}\ninput[type="checkbox"] {\n  appearance: none;\n  flex-shrink: 0;\n  display: grid;\n  place-items: center;\n  width: 18px;\n  height: 18px;\n  border-radius: var(--round);\n  border: 1.5px solid var(--sub);\n}\ninput[type="checkbox"]:checked {\n  background: var(--accent);\n  border-color: var(--accent);\n  color: #000;\n  color: contrast-color(var(--accent));\n}\n.track input:checked::after {\n  content: "";\n  width: 8px;\n  height: 4px;\n  border: solid currentColor;\n  border-width: 0 0 2px 2px;\n  transform: translateY(-1px) rotate(-45deg);\n}\n#track:not(:checked) {\n  background: var(--sub);\n}\n#track {\n  width: 32px;\n  justify-items: start;\n  padding: 0 2px;\n  border: none;\n}\n#track::after {\n  content: "";\n  background: var(--surface);\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n}\n#track:checked {\n  justify-items: end;\n}\n#track:checked::after {\n  background: currentColor;\n}\nsmall,\n.sub,\n.empty,\n.eyebrow,\n.reason {\n  font-size: 0.8125rem;\n  color: var(--sub);\n}\nsmall {\n  display: block;\n}\n.grow {\n  min-width: 0;\n  flex: 1;\n}\n.cut {\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  display: block;\n}\n.row,\n.title {\n  justify-content: space-between;\n}\n.art {\n  display: grid;\n  place-items: center;\n  height: 40px;\n  width: 40px;\n  flex-shrink: 0;\n  background: var(--panel);\n  border-radius: var(--radius);\n  color: var(--sub);\n  object-fit: cover;\n}\n.track,\n.seed {\n  gap: 12px;\n}\n.track,\n.commit {\n  display: flex;\n  width: 100%;\n  text-align: start;\n  padding: 8px;\n  font-weight: 400;\n  border-radius: var(--radius);\n  cursor: pointer;\n}\n.track:hover,\n.track:enabled:hover,\n.commit:enabled:hover {\n  background: var(--hover);\n  box-shadow: none;\n}\n.track b,\n.seed b {\n  font-size: 0.9375rem;\n  font-weight: 400;\n}\n.reason {\n  max-width: 34%;\n  text-align: end;\n}\n.tracks {\n  flex: 1;\n  padding-inline: 4px;\n  margin-inline: -12px;\n}\n.group {\n  position: sticky;\n  top: 0;\n  padding: 6px 4px 6px 8px;\n  background: var(--surface);\n  border-bottom: 1px solid var(--line);\n  z-index: 1;\n  font-weight: 700;\n}\n.group span {\n  color: var(--sub);\n  font-weight: 400;\n  margin-inline-start: 6px;\n}\n.title select {\n  width: auto;\n  max-width: 48%;\n  font-size: 0.8125rem;\n  padding: 6px;\n  background: transparent;\n  border-color: transparent;\n  color: var(--sub);\n}\n.title select:hover {\n  color: var(--text);\n  background: var(--panel);\n}\n.empty {\n  margin: auto;\n  text-align: center;\n  max-width: 310px;\n  line-height: 1.7;\n  padding: 30px 0;\n  font-size: 0.875rem;\n}\n.commit {\n  position: relative;\n  flex-direction: column;\n  padding: 10px 10px 10px 28px;\n}\n.commit > * {\n  max-width: 100%;\n}\n.commit::before,\n.commit::after {\n  content: "";\n  position: absolute;\n}\n.commit::before {\n  top: 16px;\n  left: 9px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--sub);\n}\n.commit:not(:last-child)::after {\n  top: 26px;\n  left: 12px;\n  height: calc(100% - 12px);\n  width: 2px;\n  background: var(--line);\n}\n.commit[aria-pressed="true"] {\n  background: var(--chip);\n  font-weight: 700;\n}\n.commit[aria-pressed="true"]::before {\n  background: var(--accent);\n}\n.commit small {\n  font-weight: 400;\n}\n.add {\n  color: color-mix(in srgb, var(--accent) 65%, var(--text));\n}\n.remove,\n.error {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification-error, var(--text-negative, red)) 56%,\n    var(--text)\n  );\n}\n.move {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification, var(--text-announcement, var(--sub))) 50%,\n    var(--text)\n  );\n}\ndialog:has(.confirm) {\n  width: min(524px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n}\nmain:has(.confirm) {\n  flex: auto;\n  display: block;\n  overflow: auto;\n}\nfooter:has(.status:empty):has(#actions:empty) {\n  display: none;\n}\n.confirm {\n  margin: auto;\n  max-width: 450px;\n  gap: 16px;\n  padding: 24px;\n  text-align: center;\n  overflow: auto;\n}\n.confirm p {\n  color: var(--sub);\n  overflow-wrap: anywhere;\n}\n.confirm .row {\n  justify-content: center;\n  flex-wrap: wrap;\n}\n@media (max-width: 740px) {\n  main {\n    display: block;\n    overflow: auto;\n  }\n  aside,\n  article {\n    overflow: visible;\n    padding: 16px;\n  }\n  aside {\n    gap: 12px;\n    border: none;\n  }\n  article {\n    min-height: 200px;\n  }\n  header,\n  footer {\n    padding: 12px 16px;\n  }\n  nav {\n    margin-inline-start: auto;\n  }\n  .tracks {\n    overflow: visible;\n  }\n  footer {\n    font-size: 0.8125rem;\n    flex-wrap: wrap;\n  }\n  #actions .row {\n    flex-wrap: wrap;\n  }\n}\n@media (max-width: 450px) {\n  .logo,\n  .reason {\n    display: none;\n  }\n  h1,\n  h2 {\n    font-size: 1.125rem;\n  }\n  nav button {\n    padding-inline: 9px;\n  }\n  footer .grow {\n    flex-basis: 100%;\n  }\n}\n@media (forced-colors: active) {\n  input[type="checkbox"],\n  #track {\n    appearance: auto;\n    background: none;\n    width: 18px;\n  }\n  input[type="checkbox"]::after,\n  #track::after {\n    display: none;\n  }\n}\n';
 
   // src/history.js
   var equalOrder = (a, b) => a.length === b.length && a.every((t, i) => t.uri === b[i].uri);
@@ -440,6 +440,7 @@
 
   // src/main.js
   var logo = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 8v8M18 8c0 6-12 3-12 8"/></svg>';
+  var closeIcon = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 2 12 12M14 2 2 14"/></svg>';
   var esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   var option = (value, label, current) => '<option value="' + esc(value) + '" ' + (value === current ? "selected" : "") + ">" + esc(label) + "</option>";
   var stamp = (t) => new Date(t).toLocaleString(void 0, {
@@ -458,7 +459,7 @@
     const host = document.createElement("div");
     host.id = "sonique-extension";
     const root = host.attachShadow({ mode: "open" });
-    root.innerHTML = "<style>" + ui_default + '</style><dialog aria-label="Sonique playlist tools"></dialog>';
+    root.innerHTML = "<style>" + ui_default + '</style><dialog part="dialog" aria-label="Sonique playlist tools"></dialog>';
     document.body.append(host);
     const $ = (s) => root.querySelector(s);
     const dialog = $("dialog");
@@ -497,18 +498,18 @@
     setTimeout(watch, 8e3);
     setInterval(watch, 12e4);
     function shell(s) {
-      dialog.innerHTML = `<header><div class="row"><div class="logo">${logo}</div><h1>Sonique</h1></div>
-      <nav>${["Build", "History"].map((x) => `<button data-tab="${x}" class="${s.tab === x ? "active" : ""}">${x}</button>`).join("")}</nav>
-      <button class="ghost" data-do="close" aria-label="Close">\xD7</button></header>
-      <main><aside></aside><article></article></main><footer><div class="grow status" role="status"></div><div id="actions"></div></footer>`;
+      dialog.innerHTML = `<header part="header"><div class="row"><div class="logo" aria-hidden="true">${logo}</div><h1>Sonique</h1></div>
+      <nav aria-label="Sonique">${["Build", "History"].map((x) => `<button data-tab="${x}" aria-pressed="${s.tab === x}">${x}</button>`).join("")}</nav>
+      <button class="ghost" data-do="close" aria-label="Close">${closeIcon}</button></header>
+      <main><aside part="sidebar"></aside><article part="content"></article></main><footer part="footer"><div class="grow status" role="status"></div><div id="actions"></div></footer>`;
     }
     function status(msg, error = false) {
       $(".status").textContent = msg;
       $(".status").classList.toggle("error", error);
     }
     function question(heading, body, action, confirm) {
-      $("main").innerHTML = `<section style="grid-column:1/-1" class="confirm"><h2>${esc(heading)}</h2><p>${esc(body)}</p>
-    <div class="row"><button data-do="back">Cancel</button><button class="primary" data-do="${action}">${esc(confirm)}</button></div></section>`;
+      $("main").innerHTML = `<section class="confirm"><h2>${esc(heading)}</h2><p>${esc(body)}</p>
+    <div class="row"><button data-do="back">Cancel</button><button part="primary" class="primary" data-do="${action}">${esc(confirm)}</button></div></section>`;
       $("#actions").innerHTML = "";
       status("");
     }
@@ -633,7 +634,7 @@
         ...s.saved.filter((a) => !s.lists.some((t) => t.uri === a.uri))
       ];
       const select = `<section><label for="dest">${build ? "Destination" : "Playlist"}</label>
-      <select id="dest">${option("", build ? "+  New playlist" : "Choose a playlist", s.uri)}
+      <select id="dest">${option("", build ? "New playlist" : "Choose a playlist", s.uri)}
       ${lists.map((t) => option(t.uri, t.name + (t.canAdd === false ? " \xB7 read only" : ""), s.uri)).join("")}</select>
       ${build && !s.uri ? `<input id="name" maxlength="100" aria-label="Playlist name" placeholder="Name your playlist" value="${esc(s.name)}">` : ""}</section>`;
       if (!build) return timeline(s, select);
@@ -645,18 +646,25 @@
       const tags = Array.from(
         new Set([...s.library.index.values()].flat())
       ).sort();
-      $("aside").innerHTML = select + `<section><label>Seed song</label>
-      ${seed ? `<div class="row seed">${art(seed)}${title(seed)}<button class="ghost" data-do="clear" aria-label="Clear seed">\xD7</button></div>
+      $("aside").innerHTML = select + `<section><label>Start with a song</label>
+      ${seed ? `<div class="row seed">${art(seed)}${title(seed)}<button class="ghost" data-do="clear" aria-label="Clear seed">${closeIcon}</button></div>
       <div class="fill">${s.seedTags.map((c) => `<button class="badge" data-tag="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-      <small>${s.related.size ? s.related.size + " related artists \xB7 " : ""}${categories(seed, s.library.index).length ? "Categories from Liked Songs" : s.seedTags.length ? "Categories suggested from similar artists" : "Showing artist matches"}</small>` : `<button data-do="playing" ${active() ? "" : "disabled"}>Use current song</button><small>Or right-click a track and choose \u201CBuild with Sonique\u201D.</small>`}</section>
-      <section><label>Pull from</label><div class="tabs">${["Both", "Liked Songs", "Recent plays"].map((x) => `<button data-source="${x}" class="${s.source === x ? "active" : ""}">${x}</button>`).join("")}</div></section>
-      <section><label for="prompt">Local AI \xB7 describe the mix</label><input id="prompt" maxlength="140" placeholder="10 songs for a late night drive" value="${esc(s.prompt)}">
+      <small>${s.related.size ? s.related.size + " related artists \xB7 " : ""}${categories(seed, s.library.index).length ? "From Liked Songs" : s.seedTags.length ? "Categories suggested from similar artists" : "Showing artist matches"}</small>` : `<button data-do="playing" ${active() ? "" : "disabled"}>Use current song</button><small>Or right-click a track to start a mix.</small>`}</section>
+      <section><label>Source</label><div class="tabs">${["Both", "Liked Songs", "Recent plays"].map((x) => `<button data-source="${x}" aria-pressed="${s.source === x}">${x}</button>`).join("")}</div></section>
+      <section><label for="prompt">Describe your mix</label><input id="prompt" maxlength="140" placeholder="10 songs for a late night drive" value="${esc(s.prompt)}">
       <div class="fill">${["Gym", "Focus", "Unwind"].map((x) => `<button class="badge" data-prompt="${x}">${x}</button>`).join("")}</div>
       <small id="intent"></small></section>
-      <section><label for="category">Liked Songs category</label><select id="category">${option("", "All categories", s.category)}${tags.map((t) => option(t, t, s.category)).join("")}</select></section>`;
+      <section><label for="category">Category</label><select id="category">${option("", "All categories", s.category)}${tags.map((t) => option(t, t, s.category)).join("")}</select></section>`;
       suggest(s);
     }
     function suggest(s) {
+      for (const button2 of root.querySelectorAll("[data-prompt], [data-tag]")) {
+        const { prompt, tag } = button2.dataset;
+        button2.setAttribute(
+          "aria-pressed",
+          String(tag !== void 0 ? tag === s.category : prompt === s.prompt)
+        );
+      }
       const { tracks, intent } = recommend({
         ...s,
         ...s.library,
@@ -665,7 +673,7 @@
       s.proposals = tracks;
       s.checked = new Set(tracks.map((t) => t.uri));
       $("#intent").textContent = [
-        intent.label || (s.prompt ? "Keyword search" : "Try a mood, activity or artist"),
+        intent.label || (s.prompt ? "Keyword search" : ""),
         intent.clean ? "Clean only" : "",
         ...s.library.warnings
       ].filter(Boolean).join(" \xB7 ");
@@ -681,10 +689,10 @@
       }
       s.groups = [...groups.values()];
       $("article").innerHTML = `<div class="title"><h2>Suggestions</h2><select aria-label="Group by" id="group">${["Category", "Artist", "Source"].map((x) => option(x, "Group by " + x.toLowerCase(), s.group)).join("")}</select></div>
-      <div class="row"><small>${plural(s.proposals.length)} \xB7 Already in playlist excluded</small><button class="link" data-do="all">${s.checked.size ? "Clear all" : "Select all"}</button></div>
+      <div class="row"><small>${plural(s.proposals.length)}${s.uri ? " \xB7 Excludes songs already in this playlist" : ""}</small><button class="link" data-do="all">${s.checked.size ? "Clear all" : "Select all"}</button></div>
       ${s.proposals.length ? `<div class="tracks">${[...groups].map(
         ([group, tracks], i) => `<div class="group row"><div class="cut">${esc(group)}<span>${tracks.length}</span></div><button class="link" data-group="${i}">${tracks.every((t) => s.checked.has(t.uri)) ? "Clear" : "Select"}</button></div>
-        ${tracks.map((t) => `<label class="row track"><input type="checkbox" data-uri="${esc(t.uri)}" ${s.checked.has(t.uri) ? "checked" : ""}>${art(t)}${title(t)}<span class="reason cut">${esc(t.reason)}</span></label>`).join("")}`
+        ${tracks.map((t) => `<label part="track" class="row track">${art(t)}${title(t)}${t.reason === group ? "" : `<span class="reason cut">${esc(t.reason)}</span>`}<input type="checkbox" data-uri="${esc(t.uri)}" ${s.checked.has(t.uri) ? "checked" : ""}></label>`).join("")}`
       ).join("")}</div>` : '<div class="empty">No new matches. Try another category, a different prompt, or both sources.</div>'}`;
       updateFooter(s);
     }
@@ -694,15 +702,15 @@
         blocked ? "This playlist is unavailable or read only. Choose a different destination." : plural(s.checked.size) + " selected \xB7 " + (s.uri ? "Append only" : s.name.trim() ? "New playlist" : "Name your playlist to continue"),
         blocked
       );
-      $("#actions").innerHTML = `<button class="primary" data-do="review" ${blocked || !s.checked.size || !s.uri && !s.name.trim() ? "disabled" : ""}>Review ${s.checked.size} \u2192</button>`;
+      $("#actions").innerHTML = `<button part="primary" class="primary" data-do="review" ${blocked || !s.checked.size || !s.uri && !s.name.trim() ? "disabled" : ""}>Review</button>`;
     }
     function timeline(s, select) {
       const v = s.versions[s.version];
-      $("aside").innerHTML = select + (s.uri ? `<section><label class="row"><span>Auto snapshots</span><input id="track" type="checkbox" ${s.archived?.tracking ? "checked" : ""}></label>
+      $("aside").innerHTML = select + (s.uri ? `<section><label class="row"><span>Auto snapshots</span><input id="track" type="checkbox" role="switch" ${s.archived?.tracking ? "checked" : ""}></label>
       <small>Checks every 2 minutes while Spotify is open. Stored on this device.</small></section>
       <section><label for="message">Save a checkpoint</label><input id="message" maxlength="100" placeholder="What changed?" ${s.unavailable ? "disabled" : ""}><button data-do="save" ${s.unavailable ? "disabled" : ""}>Save current version</button></section>
-      <section><label>${s.versions.length} versions</label><div>${s.versions.map(
-        (c, i) => `<button class="commit ${i === s.version ? "active" : ""}" data-version="${i}"><span class="cut">${esc(c.message)}</span><small>${stamp(c.time)} \xB7 ${c.tracks.length}</small></button>`
+      <section><label>${s.versions.length} version${s.versions.length === 1 ? "" : "s"}</label><div>${s.versions.map(
+        (c, i) => `<button part="version" class="commit" aria-pressed="${i === s.version}" data-version="${i}"><span class="cut">${esc(c.message)}</span><small>${stamp(c.time)} \xB7 ${c.tracks.length}</small></button>`
       ).reverse().join("")}</div></section>` : "");
       if (!v || !s.uri) {
         $("article").innerHTML = '<div class="empty">Choose a playlist to start its history. Sonique saves the first snapshot when you open it here.</div>';
@@ -711,20 +719,20 @@
       const base = s.compare === "Latest" ? s.versions.at(-1) : s.versions[s.version - 1];
       const d = diff(base?.tracks || [], v.tracks);
       function line(t, action, tone) {
-        return `<div class="row track" data-open="${esc(t.uri)}"><span class="${tone}">${action}</span>${title(t)}</div>`;
+        return `<button part="track" class="row track" data-open="${esc(t.uri)}"><span class="${tone}">${action}</span>${title(t)}</button>`;
       }
       const changes = d.added.map((t) => line(t, "+", "add")).join("") + d.removed.map((t) => line(t, "\u2212", "remove")).join("") + d.moved.map(
         ({ track: track2, from, to }) => line(track2, from + 1 + " \u2192 " + (to + 1), "move")
       ).join("");
       $("article").innerHTML = `<div class="eyebrow">Version ${s.version + 1} \xB7 ${stamp(v.time)}</div><h2 class="cut">${esc(v.message)}</h2><p class="sub cut">${esc(v.name)} \xB7 ${plural(v.tracks.length)}</p>
-      <div class="title"><div class="tabs">${["Changes", "Songs"].map((view) => `<button data-view="${view}" class="${s.view === view ? "active" : ""}">${view}</button>`).join("")}</div>
+      <div class="title"><div class="tabs">${["Changes", "Songs"].map((view) => `<button data-view="${view}" aria-pressed="${s.view === view}">${view}</button>`).join("")}</div>
       ${s.view === "Changes" ? `<select aria-label="Compare with" id="compare">${["Previous", "Latest"].map((x) => option(x, "vs " + x.toLowerCase(), s.compare)).join("")}</select>` : ""}</div>
       ${s.view === "Changes" ? `<div class="fill"><span class="add">+${d.added.length} added</span><span class="remove">\u2212${d.removed.length} removed</span><span class="move">\u2195 ${d.moved.length} moved</span></div>` : ""}
       <div class="tracks">${s.view === "Changes" ? changes || '<div class="empty">No track changes.</div>' : v.tracks.map((t, i) => line(t, i + 1, "sub")).join("")}</div>`;
       status(
         s.unavailable ? "Playlist unavailable \xB7 showing saved history" : "Restoring creates a separate playlist."
       );
-      $("#actions").innerHTML = `<div class="row"><button data-do="export">Copy Git history</button><button class="primary" data-do="restore">Restore as copy</button></div>`;
+      $("#actions").innerHTML = `<div class="row"><button data-do="export">Copy Git history</button><button part="primary" class="primary" data-do="restore">Restore as copy</button></div>`;
     }
     async function apply(s, restore) {
       const version = s.versions[s.version];
@@ -780,7 +788,7 @@
         return;
       }
       shell(s);
-      $("main").innerHTML = `<section class="confirm" style="grid-column:1/-1"><h2>${restore ? "Copy restored" : plural(tracks.length) + " added"}</h2><p>${esc(list.name)}</p><div class="row"><button data-tab="History">View history</button><button class="primary" data-do="visit">Open playlist</button></div></section>`;
+      $("main").innerHTML = `<section class="confirm"><h2>${restore ? "Copy restored" : plural(tracks.length) + " added"}</h2><p>${esc(list.name)}</p><div class="row"><button data-tab="History">View history</button><button part="primary" class="primary" data-do="visit">Open playlist</button></div></section>`;
       status("Saved and verified in Spotify.");
     }
     dialog.addEventListener("cancel", (e) => {
@@ -853,16 +861,21 @@
         if ($(".tracks")) $(".tracks").scrollTop = pos;
         return;
       }
+      if (d.prompt || d.tag) {
+        if (d.prompt)
+          $("#prompt").value = s.prompt = s.prompt === d.prompt ? "" : d.prompt;
+        if (d.tag)
+          $("#category").value = s.category = s.category === d.tag ? "" : d.tag;
+        return suggest(s);
+      }
       run(async () => {
         if (d.tab) {
           s.tab = d.tab;
           s.library = null;
           return load(s);
         }
-        if (d.source || d.prompt || d.tag || d.do === "clear") {
+        if (d.source || d.do === "clear") {
           if (d.source) s.source = d.source;
-          if (d.prompt) s.prompt = d.prompt;
-          if (d.tag) s.category = d.tag;
           if (d.do === "clear")
             Object.assign(s, {
               seed: null,

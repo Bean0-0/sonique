@@ -5,6 +5,8 @@ import { spotify, isList, isTrack } from "./spotify.js";
 
 const logo =
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 8v8M18 8c0 6-12 3-12 8"/></svg>';
+const closeIcon =
+  '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 2 12 12M14 2 2 14"/></svg>';
 const esc = (s) =>
   String(s ?? "")
     .replaceAll("&", "&amp;")
@@ -49,7 +51,7 @@ async function start(S) {
   root.innerHTML =
     "<style>" +
     css +
-    '</style><dialog aria-label="Sonique playlist tools"></dialog>';
+    '</style><dialog part="dialog" aria-label="Sonique playlist tools"></dialog>';
   document.body.append(host);
   const $ = (s) => root.querySelector(s);
   const dialog = $("dialog");
@@ -94,10 +96,10 @@ async function start(S) {
   setInterval(watch, 120000);
 
   function shell(s) {
-    dialog.innerHTML = `<header><div class="row"><div class="logo">${logo}</div><h1>Sonique</h1></div>
-      <nav>${["Build", "History"].map((x) => `<button data-tab="${x}" class="${s.tab === x ? "active" : ""}">${x}</button>`).join("")}</nav>
-      <button class="ghost" data-do="close" aria-label="Close">×</button></header>
-      <main><aside></aside><article></article></main><footer><div class="grow status" role="status"></div><div id="actions"></div></footer>`;
+    dialog.innerHTML = `<header part="header"><div class="row"><div class="logo" aria-hidden="true">${logo}</div><h1>Sonique</h1></div>
+      <nav aria-label="Sonique">${["Build", "History"].map((x) => `<button data-tab="${x}" aria-pressed="${s.tab === x}">${x}</button>`).join("")}</nav>
+      <button class="ghost" data-do="close" aria-label="Close">${closeIcon}</button></header>
+      <main><aside part="sidebar"></aside><article part="content"></article></main><footer part="footer"><div class="grow status" role="status"></div><div id="actions"></div></footer>`;
   }
   function status(msg, error = false) {
     $(".status").textContent = msg;
@@ -105,8 +107,8 @@ async function start(S) {
   }
   function question(heading, body, action, confirm) {
     $("main").innerHTML =
-      `<section style="grid-column:1/-1" class="confirm"><h2>${esc(heading)}</h2><p>${esc(body)}</p>
-    <div class="row"><button data-do="back">Cancel</button><button class="primary" data-do="${action}">${esc(confirm)}</button></div></section>`;
+      `<section class="confirm"><h2>${esc(heading)}</h2><p>${esc(body)}</p>
+    <div class="row"><button data-do="back">Cancel</button><button part="primary" class="primary" data-do="${action}">${esc(confirm)}</button></div></section>`;
     $("#actions").innerHTML = "";
     status("");
   }
@@ -236,7 +238,7 @@ async function start(S) {
       ...s.saved.filter((a) => !s.lists.some((t) => t.uri === a.uri)),
     ];
     const select = `<section><label for="dest">${build ? "Destination" : "Playlist"}</label>
-      <select id="dest">${option("", build ? "+  New playlist" : "Choose a playlist", s.uri)}
+      <select id="dest">${option("", build ? "New playlist" : "Choose a playlist", s.uri)}
       ${lists.map((t) => option(t.uri, t.name + (t.canAdd === false ? " · read only" : ""), s.uri)).join("")}</select>
       ${build && !s.uri ? `<input id="name" maxlength="100" aria-label="Playlist name" placeholder="Name your playlist" value="${esc(s.name)}">` : ""}</section>`;
     if (!build) return timeline(s, select);
@@ -250,22 +252,29 @@ async function start(S) {
     ).sort();
     $("aside").innerHTML =
       select +
-      `<section><label>Seed song</label>
+      `<section><label>Start with a song</label>
       ${
         seed
-          ? `<div class="row seed">${art(seed)}${title(seed)}<button class="ghost" data-do="clear" aria-label="Clear seed">×</button></div>
+          ? `<div class="row seed">${art(seed)}${title(seed)}<button class="ghost" data-do="clear" aria-label="Clear seed">${closeIcon}</button></div>
       <div class="fill">${s.seedTags.map((c) => `<button class="badge" data-tag="${esc(c)}">${esc(c)}</button>`).join("")}</div>
-      <small>${s.related.size ? s.related.size + " related artists · " : ""}${categories(seed, s.library.index).length ? "Categories from Liked Songs" : s.seedTags.length ? "Categories suggested from similar artists" : "Showing artist matches"}</small>`
-          : `<button data-do="playing" ${active() ? "" : "disabled"}>Use current song</button><small>Or right-click a track and choose “Build with Sonique”.</small>`
+      <small>${s.related.size ? s.related.size + " related artists · " : ""}${categories(seed, s.library.index).length ? "From Liked Songs" : s.seedTags.length ? "Categories suggested from similar artists" : "Showing artist matches"}</small>`
+          : `<button data-do="playing" ${active() ? "" : "disabled"}>Use current song</button><small>Or right-click a track to start a mix.</small>`
       }</section>
-      <section><label>Pull from</label><div class="tabs">${["Both", "Liked Songs", "Recent plays"].map((x) => `<button data-source="${x}" class="${s.source === x ? "active" : ""}">${x}</button>`).join("")}</div></section>
-      <section><label for="prompt">Local AI · describe the mix</label><input id="prompt" maxlength="140" placeholder="10 songs for a late night drive" value="${esc(s.prompt)}">
+      <section><label>Source</label><div class="tabs">${["Both", "Liked Songs", "Recent plays"].map((x) => `<button data-source="${x}" aria-pressed="${s.source === x}">${x}</button>`).join("")}</div></section>
+      <section><label for="prompt">Describe your mix</label><input id="prompt" maxlength="140" placeholder="10 songs for a late night drive" value="${esc(s.prompt)}">
       <div class="fill">${["Gym", "Focus", "Unwind"].map((x) => `<button class="badge" data-prompt="${x}">${x}</button>`).join("")}</div>
       <small id="intent"></small></section>
-      <section><label for="category">Liked Songs category</label><select id="category">${option("", "All categories", s.category)}${tags.map((t) => option(t, t, s.category)).join("")}</select></section>`;
+      <section><label for="category">Category</label><select id="category">${option("", "All categories", s.category)}${tags.map((t) => option(t, t, s.category)).join("")}</select></section>`;
     suggest(s);
   }
   function suggest(s) {
+    for (const button of root.querySelectorAll("[data-prompt], [data-tag]")) {
+      const { prompt, tag } = button.dataset;
+      button.setAttribute(
+        "aria-pressed",
+        String(tag !== undefined ? tag === s.category : prompt === s.prompt),
+      );
+    }
     const { tracks, intent } = recommend({
       ...s,
       ...s.library,
@@ -274,8 +283,7 @@ async function start(S) {
     s.proposals = tracks;
     s.checked = new Set(tracks.map((t) => t.uri));
     $("#intent").textContent = [
-      intent.label ||
-        (s.prompt ? "Keyword search" : "Try a mood, activity or artist"),
+      intent.label || (s.prompt ? "Keyword search" : ""),
       intent.clean ? "Clean only" : "",
       ...s.library.warnings,
     ]
@@ -300,7 +308,7 @@ async function start(S) {
     s.groups = [...groups.values()];
     $("article").innerHTML =
       `<div class="title"><h2>Suggestions</h2><select aria-label="Group by" id="group">${["Category", "Artist", "Source"].map((x) => option(x, "Group by " + x.toLowerCase(), s.group)).join("")}</select></div>
-      <div class="row"><small>${plural(s.proposals.length)} · Already in playlist excluded</small><button class="link" data-do="all">${s.checked.size ? "Clear all" : "Select all"}</button></div>
+      <div class="row"><small>${plural(s.proposals.length)}${s.uri ? " · Excludes songs already in this playlist" : ""}</small><button class="link" data-do="all">${s.checked.size ? "Clear all" : "Select all"}</button></div>
       ${
         s.proposals.length
           ? `<div class="tracks">${[...groups]
@@ -309,7 +317,7 @@ async function start(S) {
                   [group, tracks],
                   i,
                 ) => `<div class="group row"><div class="cut">${esc(group)}<span>${tracks.length}</span></div><button class="link" data-group="${i}">${tracks.every((t) => s.checked.has(t.uri)) ? "Clear" : "Select"}</button></div>
-        ${tracks.map((t) => `<label class="row track"><input type="checkbox" data-uri="${esc(t.uri)}" ${s.checked.has(t.uri) ? "checked" : ""}>${art(t)}${title(t)}<span class="reason cut">${esc(t.reason)}</span></label>`).join("")}`,
+        ${tracks.map((t) => `<label part="track" class="row track">${art(t)}${title(t)}${t.reason === group ? "" : `<span class="reason cut">${esc(t.reason)}</span>`}<input type="checkbox" data-uri="${esc(t.uri)}" ${s.checked.has(t.uri) ? "checked" : ""}></label>`).join("")}`,
               )
               .join("")}</div>`
           : '<div class="empty">No new matches. Try another category, a different prompt, or both sources.</div>'
@@ -331,20 +339,20 @@ async function start(S) {
       blocked,
     );
     $("#actions").innerHTML =
-      `<button class="primary" data-do="review" ${blocked || !s.checked.size || (!s.uri && !s.name.trim()) ? "disabled" : ""}>Review ${s.checked.size} →</button>`;
+      `<button part="primary" class="primary" data-do="review" ${blocked || !s.checked.size || (!s.uri && !s.name.trim()) ? "disabled" : ""}>Review</button>`;
   }
   function timeline(s, select) {
     const v = s.versions[s.version];
     $("aside").innerHTML =
       select +
       (s.uri
-        ? `<section><label class="row"><span>Auto snapshots</span><input id="track" type="checkbox" ${s.archived?.tracking ? "checked" : ""}></label>
+        ? `<section><label class="row"><span>Auto snapshots</span><input id="track" type="checkbox" role="switch" ${s.archived?.tracking ? "checked" : ""}></label>
       <small>Checks every 2 minutes while Spotify is open. Stored on this device.</small></section>
       <section><label for="message">Save a checkpoint</label><input id="message" maxlength="100" placeholder="What changed?" ${s.unavailable ? "disabled" : ""}><button data-do="save" ${s.unavailable ? "disabled" : ""}>Save current version</button></section>
-      <section><label>${s.versions.length} versions</label><div>${s.versions
+      <section><label>${s.versions.length} version${s.versions.length === 1 ? "" : "s"}</label><div>${s.versions
         .map(
           (c, i) =>
-            `<button class="commit ${i === s.version ? "active" : ""}" data-version="${i}"><span class="cut">${esc(c.message)}</span><small>${stamp(c.time)} · ${c.tracks.length}</small></button>`,
+            `<button part="version" class="commit" aria-pressed="${i === s.version}" data-version="${i}"><span class="cut">${esc(c.message)}</span><small>${stamp(c.time)} · ${c.tracks.length}</small></button>`,
         )
         .reverse()
         .join("")}</div></section>`
@@ -358,7 +366,7 @@ async function start(S) {
       s.compare === "Latest" ? s.versions.at(-1) : s.versions[s.version - 1];
     const d = diff(base?.tracks || [], v.tracks);
     function line(t, action, tone) {
-      return `<div class="row track" data-open="${esc(t.uri)}"><span class="${tone}">${action}</span>${title(t)}</div>`;
+      return `<button part="track" class="row track" data-open="${esc(t.uri)}"><span class="${tone}">${action}</span>${title(t)}</button>`;
     }
     const changes =
       d.added.map((t) => line(t, "+", "add")).join("") +
@@ -370,7 +378,7 @@ async function start(S) {
         .join("");
     $("article").innerHTML =
       `<div class="eyebrow">Version ${s.version + 1} · ${stamp(v.time)}</div><h2 class="cut">${esc(v.message)}</h2><p class="sub cut">${esc(v.name)} · ${plural(v.tracks.length)}</p>
-      <div class="title"><div class="tabs">${["Changes", "Songs"].map((view) => `<button data-view="${view}" class="${s.view === view ? "active" : ""}">${view}</button>`).join("")}</div>
+      <div class="title"><div class="tabs">${["Changes", "Songs"].map((view) => `<button data-view="${view}" aria-pressed="${s.view === view}">${view}</button>`).join("")}</div>
       ${s.view === "Changes" ? `<select aria-label="Compare with" id="compare">${["Previous", "Latest"].map((x) => option(x, "vs " + x.toLowerCase(), s.compare)).join("")}</select>` : ""}</div>
       ${s.view === "Changes" ? `<div class="fill"><span class="add">+${d.added.length} added</span><span class="remove">−${d.removed.length} removed</span><span class="move">↕ ${d.moved.length} moved</span></div>` : ""}
       <div class="tracks">${s.view === "Changes" ? changes || '<div class="empty">No track changes.</div>' : v.tracks.map((t, i) => line(t, i + 1, "sub")).join("")}</div>`;
@@ -380,7 +388,7 @@ async function start(S) {
         : "Restoring creates a separate playlist.",
     );
     $("#actions").innerHTML =
-      `<div class="row"><button data-do="export">Copy Git history</button><button class="primary" data-do="restore">Restore as copy</button></div>`;
+      `<div class="row"><button data-do="export">Copy Git history</button><button part="primary" class="primary" data-do="restore">Restore as copy</button></div>`;
   }
 
   async function apply(s, restore) {
@@ -447,7 +455,7 @@ async function start(S) {
     }
     shell(s);
     $("main").innerHTML =
-      `<section class="confirm" style="grid-column:1/-1"><h2>${restore ? "Copy restored" : plural(tracks.length) + " added"}</h2><p>${esc(list.name)}</p><div class="row"><button data-tab="History">View history</button><button class="primary" data-do="visit">Open playlist</button></div></section>`;
+      `<section class="confirm"><h2>${restore ? "Copy restored" : plural(tracks.length) + " added"}</h2><p>${esc(list.name)}</p><div class="row"><button data-tab="History">View history</button><button part="primary" class="primary" data-do="visit">Open playlist</button></div></section>`;
     status("Saved and verified in Spotify.");
   }
   dialog.addEventListener("cancel", (e) => {
@@ -527,16 +535,21 @@ async function start(S) {
       if ($(".tracks")) $(".tracks").scrollTop = pos;
       return;
     }
+    if (d.prompt || d.tag) {
+      if (d.prompt)
+        $("#prompt").value = s.prompt = s.prompt === d.prompt ? "" : d.prompt;
+      if (d.tag)
+        $("#category").value = s.category = s.category === d.tag ? "" : d.tag;
+      return suggest(s);
+    }
     run(async () => {
       if (d.tab) {
         s.tab = d.tab;
         s.library = null;
         return load(s);
       }
-      if (d.source || d.prompt || d.tag || d.do === "clear") {
+      if (d.source || d.do === "clear") {
         if (d.source) s.source = d.source;
-        if (d.prompt) s.prompt = d.prompt;
-        if (d.tag) s.category = d.tag;
         if (d.do === "clear")
           Object.assign(s, {
             seed: null,

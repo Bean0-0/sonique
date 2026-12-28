@@ -20,6 +20,12 @@ The installer backs up your Spicetify configuration, copies the bundled extensio
 
 [Windows installation](#installation-and-maintenance-on-windows) · [Playlist history](#playlist-history) · [Git export](#export-real-git-commits)
 
+## Themes
+
+Sonique follows Spicetify’s colors and Spotify’s font. When a theme changes its CSS variables, the open dialog updates without resetting your selections. Themes that style individual Spotify components can also target Sonique through CSS parts.
+
+For example, use `#sonique-extension::part(track):hover { background: var(--spice-highlight); }` in your theme CSS. Available parts are `dialog`, `header`, `sidebar`, `content`, `track`, `version`, `footer` and `primary`.
+
 ## Make a mix
 
 1. Right-click a track and choose **Build with Sonique**, or click the branch icon in the top bar and choose **Use current song**. The profile menu also has a **Sonique** entry.

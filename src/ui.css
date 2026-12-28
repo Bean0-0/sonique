@@ -1,37 +1,51 @@
+/* Inherit the client font and live theme tokens across the shadow boundary. */
 :host {
-  all: initial;
-  color-scheme: dark;
+  font-family: inherit;
 }
 * {
   box-sizing: border-box;
 }
 dialog {
-  width: min(900px, 96vw);
-  height: min(700px, 93vh);
+  --surface: var(--spice-main, var(--background-base, #121212));
+  --text: var(--spice-text, var(--text-base, #fff));
+  --sub: var(--spice-subtext, var(--text-subdued, #b3b3b3));
+  --accent: var(--spice-button, var(--essential-bright-accent, #1ed760));
+  --shadow: var(--spice-shadow, #000);
+  --panel: var(
+    --spice-main-elevated,
+    var(--background-elevated-base, var(--spice-card, var(--surface)))
+  );
+  --hover: var(
+    --spice-highlight-elevated,
+    var(--background-elevated-highlight, var(--panel))
+  );
+  --line: color-mix(in srgb, var(--text) 12%, transparent);
+  --chip: color-mix(in srgb, var(--text) 9%, transparent);
+  --radius: var(--encore-corner-radius-base, 4px);
+  --round: var(--encore-border-radius-rounded, 9999px);
+  width: min(940px, 96vw);
+  height: min(720px, 94vh);
   max-width: none;
   max-height: none;
   padding: 0;
-  border: 1px solid #38383c;
-  background: #161619;
-  color: #f8f8fb;
-  box-shadow: 0 26px 100px #0009;
+  border: 0;
+  border-radius: var(--encore-corner-radius-larger-2, 8px);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 16px 48px color-mix(in srgb, var(--shadow) 45%, transparent);
   overflow: hidden;
-  border-radius: 18px;
-  font:
-    14px/1.45 "SpotifyMixUI",
-    "Segoe UI",
-    sans-serif;
-  --mint: #9df2c7;
-  --sub: #a7a7b2;
-  --line: #303035;
+  font-family: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: start;
+  -webkit-app-region: no-drag;
 }
 dialog[open] {
   display: flex;
   flex-direction: column;
 }
 dialog::backdrop {
-  background: #08080ac2;
-  backdrop-filter: blur(5px);
+  background: rgba(var(--spice-rgb-shadow, 0, 0, 0), 0.7);
 }
 header,
 footer,
@@ -39,26 +53,22 @@ footer,
 nav,
 .title,
 .tabs,
-.art,
-.fill,
-.badge {
+.fill {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 header,
 footer {
-  padding: 14px 22px;
-  justify-content: space-between;
   flex-shrink: 0;
-  background: #1c1c20;
+  padding: 16px 24px;
 }
 header {
   border-bottom: 1px solid var(--line);
 }
 footer {
   border-top: 1px solid var(--line);
-  min-height: 72px;
+  justify-content: space-between;
 }
 footer .grow {
   overflow-wrap: anywhere;
@@ -67,37 +77,21 @@ footer .grow {
 }
 h1,
 h2,
-h3,
 p {
   margin: 0;
 }
-h1 {
-  font-size: 22px;
-  letter-spacing: -0.8px;
-}
+h1,
 h2 {
-  font-size: 22px;
+  font-size: 1.375rem;
   line-height: 1.25;
-  letter-spacing: -0.55px;
-}
-h3 {
-  font-size: 15px;
+  letter-spacing: -0.03em;
 }
 .logo {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  color: #15261e;
-  background: var(--mint);
-  border-radius: 10px;
+  display: flex;
+  color: var(--accent);
 }
-nav,
-.tabs {
-  border-radius: 10px;
-  background: #111113;
-  padding: 4px;
-  gap: 3px;
+nav {
+  margin-inline: 20px auto;
 }
 button,
 input,
@@ -105,6 +99,7 @@ select {
   font: inherit;
   color: inherit;
   border: none;
+  margin: 0;
 }
 button,
 select,
@@ -112,123 +107,210 @@ input[type="checkbox"] {
   cursor: pointer;
 }
 button {
-  font-weight: 650;
-  background: #303035;
-  padding: 9px 13px;
-  border-radius: 9px;
-  transition: background 0.13s;
-  color: #f7f7fa;
+  font-weight: 700;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: var(--round);
+  box-shadow: inset 0 0 0 1px var(--sub);
 }
-button:hover:not(:disabled) {
-  background: #46464d;
+button:enabled:hover {
+  box-shadow: inset 0 0 0 1px var(--text);
 }
-button:disabled {
-  opacity: 0.43;
+button:disabled,
+input:disabled {
+  opacity: 0.5;
   cursor: default;
 }
 :focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--text);
   outline-offset: 2px;
 }
 button.primary {
-  background: var(--mint);
-  color: #0f241c;
-  padding: 12px 19px;
-  border-radius: 24px;
+  --fill: var(--accent);
+  padding: 12px 24px;
+  background: var(--fill);
+  color: #000;
+  color: contrast-color(var(--fill));
+  box-shadow: none;
 }
-button.primary:hover:not(:disabled) {
-  background: #c0ffdf;
+button.primary:enabled:hover {
+  --fill: var(--spice-button-active, var(--accent));
+  transform: scale(1.03);
+  box-shadow: none;
 }
 nav button,
 .tabs button,
+.badge {
+  font-weight: 400;
+  background: var(--chip);
+  box-shadow: none;
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
+}
+:is(nav, .tabs, .fill) button:enabled:hover,
+.ghost:enabled:hover {
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+  box-shadow: none;
+  color: var(--text);
+}
+:is(nav, .tabs, .fill) button[aria-pressed="true"],
+:is(nav, .tabs, .fill) button[aria-pressed="true"]:hover {
+  background: var(--text);
+  color: var(--surface);
+}
+.tabs,
+.fill {
+  flex-wrap: wrap;
+}
+.tabs button,
+.badge {
+  padding: 6px 11px;
+  font-size: 0.8125rem;
+}
 .ghost,
-.link {
-  background: transparent;
-  color: var(--sub);
-  padding: 7px 14px;
-}
-nav button.active,
-.tabs button.active {
-  background: #343438;
-  color: white;
-}
-.tabs button {
-  font-size: 12px;
-  flex: 1;
-  padding: 7px 4px;
-  white-space: nowrap;
+.link,
+.commit,
+.track {
+  box-shadow: none;
 }
 .ghost {
-  font-size: 21px;
-  padding: 2px 11px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--sub);
 }
-.link {
-  font-size: 12px;
-  color: var(--mint);
-  padding: 5px;
+.link,
+.link:enabled:hover {
+  color: var(--sub);
+  font-size: 0.8125rem;
+  padding: 4px;
+  box-shadow: none;
+  white-space: nowrap;
+}
+.link:enabled:hover {
+  color: var(--text);
+  text-decoration: underline;
 }
 main {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 304px minmax(0, 1fr);
+  grid-template-columns: 320px minmax(0, 1fr);
 }
 aside,
-article {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  min-width: 0;
-  min-height: 0;
-  padding: 22px;
-  overflow: auto;
-  scrollbar-width: thin;
-}
-aside {
-  border-right: 1px solid var(--line);
-  background: #1b1b1f;
-}
-article {
-  gap: 12px;
-  padding-bottom: 14px;
-}
+article,
 section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-width: 0;
+  gap: 8px;
 }
-section > label,
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: 1.2px;
-  text-transform: uppercase;
-  font-weight: 750;
-  color: #b5b5c0;
+aside,
+article,
+.tracks {
+  overflow: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--sub) 45%, transparent) transparent;
+}
+aside,
+article {
+  padding: 20px 24px;
+}
+aside {
+  gap: 16px;
+  padding-block: 16px;
+  background: var(--spice-sidebar, var(--surface));
+  border-inline-end: 1px solid var(--line);
+}
+article {
+  padding-bottom: 12px;
+}
+aside section {
+  gap: 6px;
+}
+.fill:empty,
+#intent:empty {
+  display: none;
+}
+section > label {
+  font-weight: 700;
 }
 input:not([type="checkbox"]),
 select {
   width: 100%;
   min-width: 0;
-  padding: 10px 11px;
-  background: #252529;
-  border: 1px solid #39393e;
-  border-radius: 9px;
+  padding: 9px 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-overflow: ellipsis;
+}
+select:hover,
+input:not([type="checkbox"]):enabled:hover {
+  border-color: var(--sub);
+}
+option {
+  background: var(--panel);
+  color: var(--text);
 }
 input::placeholder {
-  color: #9e9ea8;
+  color: var(--sub);
 }
 input[type="checkbox"] {
-  accent-color: var(--mint);
-  width: 16px;
-  height: 16px;
-  margin: 0;
+  appearance: none;
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--round);
+  border: 1.5px solid var(--sub);
+}
+input[type="checkbox"]:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #000;
+  color: contrast-color(var(--accent));
+}
+.track input:checked::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+#track:not(:checked) {
+  background: var(--sub);
+}
+#track {
+  width: 32px;
+  justify-items: start;
+  padding: 0 2px;
+  border: none;
+}
+#track::after {
+  content: "";
+  background: var(--surface);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+#track:checked {
+  justify-items: end;
+}
+#track:checked::after {
+  background: currentColor;
 }
 small,
 .sub,
-.empty {
-  font-size: 12px;
+.empty,
+.eyebrow,
+.reason {
+  font-size: 0.8125rem;
   color: var(--sub);
 }
 small {
@@ -244,93 +326,81 @@ small {
   overflow: hidden;
   display: block;
 }
-.row {
+.row,
+.title {
   justify-content: space-between;
 }
-.fill {
-  align-items: flex-start;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.badge {
-  display: inline-flex;
-  border-radius: 20px;
-  padding: 4px 9px;
-  background: #273b34;
-  color: var(--mint);
-  font-weight: 600;
-  font-size: 12px;
-}
-.seed {
-  padding: 10px;
-  border: 1px solid #3b574a;
-  background: linear-gradient(120deg, #243d32, #222b29);
-  border-radius: 12px;
-}
 .art {
-  height: 39px;
-  width: 39px;
+  display: grid;
+  place-items: center;
+  height: 40px;
+  width: 40px;
   flex-shrink: 0;
-  background: linear-gradient(140deg, #5e5483, #30413c);
-  border-radius: 5px;
-  justify-content: center;
-  color: #eee;
+  background: var(--panel);
+  border-radius: var(--radius);
+  color: var(--sub);
   object-fit: cover;
 }
-.track {
-  padding: 8px 6px;
-  border-radius: 7px;
+.track,
+.seed {
+  gap: 12px;
+}
+.track,
+.commit {
+  display: flex;
+  width: 100%;
+  text-align: start;
+  padding: 8px;
+  font-weight: 400;
+  border-radius: var(--radius);
   cursor: pointer;
-  gap: 11px;
 }
 .track:hover,
-.commit:hover {
-  background: #232329;
+.track:enabled:hover,
+.commit:enabled:hover {
+  background: var(--hover);
+  box-shadow: none;
 }
 .track b,
 .seed b {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 400;
 }
-.track small,
-.seed small {
-  margin-top: 2px;
-}
-.track .reason {
+.reason {
   max-width: 34%;
-  text-align: right;
-  font-size: 12px;
-  color: var(--sub);
+  text-align: end;
 }
 .tracks {
-  overflow: auto;
-  min-height: 0;
   flex: 1;
-  scrollbar-width: thin;
+  padding-inline: 4px;
+  margin-inline: -12px;
 }
 .group {
   position: sticky;
   top: 0;
-  padding: 10px 6px;
-  background: #161619;
+  padding: 6px 4px 6px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
   z-index: 1;
-  color: #d7d7de;
-  font-weight: 600;
-  font-size: 12px;
-  letter-spacing: 0.2px;
+  font-weight: 700;
 }
 .group span {
   color: var(--sub);
-  margin-left: 5px;
-}
-.title {
-  justify-content: space-between;
+  font-weight: 400;
+  margin-inline-start: 6px;
 }
 .title select {
   width: auto;
-  max-width: 45%;
-  font-size: 12px;
-  padding: 7px;
+  max-width: 48%;
+  font-size: 0.8125rem;
+  padding: 6px;
+  background: transparent;
+  border-color: transparent;
+  color: var(--sub);
+}
+.title select:hover {
+  color: var(--text);
+  background: var(--panel);
 }
 .empty {
   margin: auto;
@@ -338,19 +408,22 @@ small {
   max-width: 310px;
   line-height: 1.7;
   padding: 30px 0;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .commit {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: transparent;
   position: relative;
+  flex-direction: column;
   padding: 10px 10px 10px 28px;
 }
-.commit:before {
+.commit > * {
+  max-width: 100%;
+}
+.commit::before,
+.commit::after {
   content: "";
   position: absolute;
+}
+.commit::before {
   top: 16px;
   left: 9px;
   width: 8px;
@@ -358,39 +431,53 @@ small {
   border-radius: 50%;
   background: var(--sub);
 }
-.commit:after {
-  content: "";
-  position: absolute;
+.commit:not(:last-child)::after {
   top: 26px;
   left: 12px;
   height: calc(100% - 12px);
   width: 2px;
-  background: #404045;
+  background: var(--line);
 }
-.commit:last-child:after {
-  display: none;
+.commit[aria-pressed="true"] {
+  background: var(--chip);
+  font-weight: 700;
 }
-.commit.active {
-  background: #293530;
-}
-.commit.active:before {
-  background: var(--mint);
+.commit[aria-pressed="true"]::before {
+  background: var(--accent);
 }
 .commit small {
   font-weight: 400;
 }
 .add {
-  color: var(--mint);
+  color: color-mix(in srgb, var(--accent) 65%, var(--text));
 }
 .remove,
 .error {
-  color: #ffaaa4;
+  color: color-mix(
+    in srgb,
+    var(--spice-notification-error, var(--text-negative, red)) 56%,
+    var(--text)
+  );
 }
 .move {
-  color: #beaafc;
+  color: color-mix(
+    in srgb,
+    var(--spice-notification, var(--text-announcement, var(--sub))) 50%,
+    var(--text)
+  );
 }
-.status {
-  font-size: 13px;
+dialog:has(.confirm) {
+  width: min(524px, 96vw);
+  height: fit-content;
+  max-height: 94vh;
+}
+main:has(.confirm) {
+  flex: auto;
+  display: block;
+  overflow: auto;
+}
+footer:has(.status:empty):has(#actions:empty) {
+  display: none;
 }
 .confirm {
   margin: auto;
@@ -398,45 +485,76 @@ small {
   gap: 16px;
   padding: 24px;
   text-align: center;
+  overflow: auto;
 }
 .confirm p {
-  color: #c1c1cb;
+  color: var(--sub);
   overflow-wrap: anywhere;
 }
 .confirm .row {
   justify-content: center;
+  flex-wrap: wrap;
 }
-@media (max-width: 700px) {
+@media (max-width: 740px) {
   main {
-    grid-template-columns: minmax(0, 1fr);
     display: block;
     overflow: auto;
   }
   aside,
   article {
     overflow: visible;
-    padding: 15px;
+    padding: 16px;
   }
   aside {
     gap: 12px;
+    border: none;
   }
   article {
     min-height: 200px;
   }
   header,
   footer {
-    padding: 10px;
+    padding: 12px 16px;
   }
-  nav button {
-    padding: 7px 10px;
+  nav {
+    margin-inline-start: auto;
   }
   .tracks {
     overflow: visible;
   }
-  .logo {
+  footer {
+    font-size: 0.8125rem;
+    flex-wrap: wrap;
+  }
+  #actions .row {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 450px) {
+  .logo,
+  .reason {
     display: none;
   }
-  footer {
-    font-size: 12px;
+  h1,
+  h2 {
+    font-size: 1.125rem;
+  }
+  nav button {
+    padding-inline: 9px;
+  }
+  footer .grow {
+    flex-basis: 100%;
+  }
+}
+@media (forced-colors: active) {
+  input[type="checkbox"],
+  #track {
+    appearance: auto;
+    background: none;
+    width: 18px;
+  }
+  input[type="checkbox"]::after,
+  #track::after {
+    display: none;
   }
 }

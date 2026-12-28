@@ -183,3 +183,44 @@ test("a concurrent edit cancels the reviewed append and refreshes existing-song 
   assert.equal(lists.get(one).length, 3);
   assert.equal(calls.length, 1);
 });
+
+test("theme hooks and selected chips stay in sync with the builder controls", async (t) => {
+  const { menus, act, q, click, calls } = await fixture(t);
+  await act(() => menus["Build with Sonique"]([row(1).uri]));
+  for (const part of [
+    "dialog",
+    "header",
+    "sidebar",
+    "content",
+    "track",
+    "footer",
+    "primary",
+  ]) {
+    assert.ok(q(`[part="${part}"]`), part);
+  }
+  assert.equal(q("nav [aria-pressed=true]").dataset.tab, "Build");
+  await click("[data-tag=Indie]");
+  assert.equal(q("#category").value, "Indie");
+  assert.equal(q("[data-tag=Indie]").getAttribute("aria-pressed"), "true");
+  function edit(selector, value, type) {
+    const field = q(selector);
+    field.value = value;
+    field.dispatchEvent(
+      new field.ownerDocument.defaultView.Event(type, { bubbles: true }),
+    );
+  }
+  edit("#category", "", "change");
+  assert.equal(q("[data-tag=Indie]").getAttribute("aria-pressed"), "false");
+  await click("[data-prompt=Focus]");
+  assert.equal(q("#prompt").value, "Focus");
+  edit("#prompt", "Gym", "input");
+  assert.equal(q("[data-prompt][aria-pressed=true]").dataset.prompt, "Gym");
+  await click("[data-prompt=Gym]");
+  assert.equal(q("#prompt").value, "");
+  await click('[data-source="Liked Songs"]');
+  assert.equal(
+    q("[data-source][aria-pressed=true]").dataset.source,
+    "Liked Songs",
+  );
+  assert.equal(calls.length, 0);
+});
