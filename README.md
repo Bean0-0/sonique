@@ -13,7 +13,13 @@ Sonique runs inside Spotify Desktop with [Spicetify](https://spicetify.app/docs/
 
 *Screenshots use a sample library and simulated playback. Sonique follows your Spicetify theme.*
 
-## Install on macOS
+## Install from Spicetify Marketplace
+
+In Spotify Desktop, open [Marketplace](https://github.com/spicetify/marketplace) → **Extensions**, search for **Sonique** and click **Install**. Reload Spotify when prompted. Open any playlist and look for **Changes** and **Suggestions** above the track list.
+
+Use one installation method at a time. If you installed Sonique manually, you can keep using it. To switch to Marketplace, first run `spicetify config extensions sonique.js-` and then `spicetify apply`. Your local snapshots stay in Spotify.
+
+## Manual install on macOS
 
 With Spotify Desktop and Spicetify already set up, open Terminal and run
 

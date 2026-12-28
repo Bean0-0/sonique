@@ -1,0 +1,8 @@
+{
+  "name": "Sonique",
+  "description": "Build playlists from a song or mood, preview suggestions and track changes with version history.",
+  "preview": "docs/screenshots/suggestions-dark.png",
+  "main": "sonique.js",
+  "readme": "README.md",
+  "tags": ["playlists", "recommendations", "history"]
+}
