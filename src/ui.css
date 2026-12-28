@@ -569,7 +569,11 @@ footer:has(.status:empty):has(#actions:empty) {
   max-height: 94vh;
   overflow: auto;
 }
-.lastfm section {
+.lastfm [hidden],
+.lastfm [role="alert"]:empty {
+  display: none;
+}
+.lastfm > section {
   padding: 20px 24px;
 }
 .lastfm label {

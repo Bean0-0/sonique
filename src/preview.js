@@ -103,5 +103,5 @@ export function createPreviews(S) {
       return art(track);
     return `<button type="button" class="preview" data-preview="${esc(track.uri)}" data-name="${esc(track.name)}">${art(track)}<svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4v16l13-8z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>`;
   }
-  return { attach, button, sync };
+  return { attach, button, sync, previewing: () => !!(pending || active) };
 }

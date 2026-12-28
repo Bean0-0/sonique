@@ -217,7 +217,9 @@ export function recommend({
     results.push({
       ...t,
       score,
-      reason: signal ? "Last.fm · " + signal.reason : reason,
+      reason: signal?.source
+        ? signal.source + " · " + signal.reason
+        : signal?.reason || reason,
       category: category || shared || tags[0] || "Other",
     });
   }

@@ -131,6 +131,7 @@ export function rankScrobbles(profile) {
         : 0;
     if (!favorite && !together) return;
     return {
+      source: "Last.fm",
       together,
       score: favorite + (together ? 5 : 0),
       reason: together
@@ -143,7 +144,7 @@ export function rankScrobbles(profile) {
 }
 
 // A separate store keeps the playlist history readable by older releases.
-export async function profileStore(user, value) {
+export async function profileStore(user, value, key = "profile") {
   const request = indexedDB.open("sonique-lastfm-" + user, 1);
   return new Promise((resolve, reject) => {
     request.onupgradeneeded = () => request.result.createObjectStore("stats");
@@ -154,10 +155,10 @@ export async function profileStore(user, value) {
       const tx = db.transaction("stats", read ? "readonly" : "readwrite");
       const store = tx.objectStore("stats");
       const op = read
-        ? store.get("profile")
+        ? store.get(key)
         : value
-          ? store.put(value, "profile")
-          : store.delete("profile");
+          ? store.put(value, key)
+          : store.delete(key);
       tx.oncomplete = () => resolve(op.result);
       tx.onabort = () => reject(tx.error);
       db.close();

@@ -19,7 +19,7 @@ function row(id) {
     artists: [{ name: "Artist" }],
   };
 }
-async function fixture(t) {
+async function fixture(t, database = new IDBFactory()) {
   const dom = new JSDOM("<body></body>", { runScripts: "outside-only" });
   const w = dom.window;
   t.after(() => w.close());
@@ -36,7 +36,7 @@ async function fixture(t) {
   }
   let open, exported;
   Object.assign(w, {
-    indexedDB: new IDBFactory(),
+    indexedDB: database,
     IDBKeyRange,
     Spicetify: {
       Topbar: {
@@ -474,6 +474,7 @@ test("Last.fm reranks both views, keeps selection and handles invalid replacemen
   await wait(() => inline("[data-add]"));
   assert.equal(inline(".songs b").textContent, "Track <3>");
   inline("[data-lastfm]").click();
+  await click("[data-mode=file]");
   q("#paste").value = "Artist,Track\n" + "Artist,Track 2\n".repeat(12);
   await click("[data-import]");
   await wait(() => !q(".lastfm"));
@@ -483,13 +484,65 @@ test("Last.fm reranks both views, keeps selection and handles invalid replacemen
   assert.equal(q(".track b").textContent, "Track <2>");
   await click('[data-uri="spotify:track:2"]');
   await click("[data-do=lastfm]");
+  await click("[data-mode=file]");
   q("#paste").value = "not a scrobble file";
   await click("[data-import]");
   assert.match(q(".lastfm [role=alert]").textContent, /CSV/);
-  assert.match(q(".lastfm strong").textContent, /12 scrobbles/);
+  assert.match(q("[data-file] strong").textContent, /12 scrobbles/);
   await click("[data-remove]");
   await wait(() => !q(".lastfm"));
   assert.equal(q(".track b").textContent, "Track <3>");
   assert.equal(q('[data-uri="spotify:track:2"]').checked, false);
+  assert.equal(calls.length, 0);
+});
+
+test("listening is opt-in, persists across Spotify restarts and deletes separately from imports", async (t) => {
+  const { w, q, wait, click, act, open, calls } = await fixture(t);
+  let sample,
+    now = 100000,
+    position = 0;
+  const schedule = w.setInterval.bind(w);
+  w.setInterval = (fn, ms) => {
+    if (ms === 1000) {
+      sample = fn;
+      return 99;
+    }
+    return schedule(fn, ms);
+  };
+  w.Date.now = () => now;
+  Object.assign(w.Spicetify.Player, {
+    getProgress: () => position,
+    getDuration: () => 180000,
+    isPlaying: () => true,
+  });
+  await act(open);
+  await click("[data-do=lastfm]");
+  assert.equal(q("[data-listen]").textContent, "Enable local learning");
+  assert.equal(sample, undefined);
+  await click("[data-listen]");
+  await wait(() => !q(".lastfm"));
+  sample();
+  for (let i = 0; i < 31; i++) {
+    now += 1000;
+    position += 1000;
+    sample();
+  }
+  await click("[data-do=lastfm]");
+  assert.match(q("[data-live]").textContent, /1 event/);
+  await click("[data-mode=file]");
+  q("#paste").value = "Artist,Track\nArtist,Track 2";
+  await click("[data-import]");
+  await wait(() => !q(".lastfm"));
+  const second = await fixture(t, w.indexedDB);
+  await second.act(second.open);
+  await second.click("[data-do=lastfm]");
+  assert.match(second.q("[data-live]").textContent, /1 event/);
+  await second.click("[data-listen]");
+  await second.wait(() => !second.q(".lastfm"));
+  const third = await fixture(t, w.indexedDB);
+  await third.act(third.open);
+  await third.click("[data-do=lastfm]");
+  assert.equal(third.q("[data-listen]").textContent, "Enable local learning");
+  assert.match(third.q("[data-file]").textContent, /1 scrobble/);
   assert.equal(calls.length, 0);
 });

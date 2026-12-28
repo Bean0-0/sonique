@@ -20,8 +20,8 @@ async function start(S) {
     css +
     '</style><dialog part="dialog" aria-label="Sonique playlist tools"></dialog>';
   document.body.append(host);
-  const lastfm = await lastfmSettings(root, S.Platform.username);
   const previews = createPreviews(S);
+  const lastfm = await lastfmSettings(root, S, previews.previewing);
   previews.attach(root);
   const $ = (s) => root.querySelector(s);
   const dialog = $("dialog");

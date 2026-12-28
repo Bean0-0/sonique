@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Bean0-0/sonique/actions/workflows/ci.yml/badge.svg)](https://github.com/Bean0-0/sonique/actions/workflows/ci.yml)
 
-Start with one song, a mood, or a playlist you already love. Sonique suggests tracks from Liked Songs and recent plays, then lets you review the mix and save versions as it evolves. Optionally [import your Last.fm history](#personalize-suggestions-with-lastfm) to surface songs and artists you often play together.
+Start with one song, a mood, or a playlist you already love. Sonique suggests tracks from Liked Songs and recent plays, then lets you review the mix and save versions as it evolves. Turn on [local learning](#personalize-suggestions) to favor recent favorites, recognize artists you play together and downrank songs you often skip.
 
 Sonique runs inside Spotify Desktop with [Spicetify](https://spicetify.app/docs/getting-started/). The extension includes a small local AI classifier and needs no API key or external service.
 
@@ -51,9 +51,20 @@ Open a playlist in Spotify Desktop. Two buttons appear above its track list.
 
 Click the active button again to collapse it. **Version history** and **Open builder** open the full tools. If a Spotify layout doesn’t show the inline buttons, use the top bar or right-click menu.
 
-## Personalize suggestions with Last.fm
+## Personalize suggestions
 
-Open **Suggestions → Last.fm** on a playlist or choose **Last.fm** next to **Source** in the builder. Choose a file up to 32 MB or paste your listening history, then select **Import history**.
+Open **Suggestions → Personalize** on a playlist or choose **Personalize** beside **Source** in the builder. Choose **Enable local learning** to start. This is off by default and works without Last.fm, a file or an API key.
+
+- Spotify’s **Recent plays** gives songs an initial boost. Sonique also favors replays and songs heard in the past seven days.
+- Sonique counts a play after 30 seconds of observed playback or half the song, whichever comes first. Pauses, seeking ahead and Sonique previews don’t add listening time.
+- Switching tracks within the first 15 seconds can count as a skip if Sonique heard at least two seconds from the start of a song longer than 30 seconds. A song drops in rank after two such skips.
+- If two artists play consecutively within 30 minutes at least twice, one can surface as a suggestion for the other. Your filters still apply.
+
+Sonique learns while Spotify Desktop is running and uses the updated ranking the next time you request suggestions. It keeps the latest 1,000 plays and skips in Spotify’s IndexedDB on this device, separated by Spotify account. Records include track IDs, times and the primary artist for plays. **Personalize → Stop and delete activity** turns tracking off and clears these records. Playlist versions and Last.fm imports stay intact.
+
+### Optional Last.fm import
+
+Open **Personalize → Last.fm import**. Choose a file up to 32 MB or paste your listening history, then select **Import history**.
 
 Use one row per play (scrobble). A CSV needs `Artist` and `Track` columns. Add `Date` to use listening order. For example, here are two plays from a sample library.
 
@@ -68,7 +79,7 @@ Comma and semicolon exports work, including Last.fm Stats CSV with album columns
 - Repeated plays give a song a boost. Frequent artists get a smaller boost. Your source, category and clean filters still apply.
 - When two artists play back-to-back within 30 minutes at least twice, Sonique can suggest one based on the other in your seed or playlist. Look for **Last.fm · Played together** or a play count beside a match.
 - Imports are local and manual. Sonique keeps track and artist play counts and repeated artist pair counts in Spotify’s IndexedDB for your account. It discards the original rows and dates. It never signs in to Last.fm or sends your library there.
-- Open **Last.fm** again to replace or remove the import. Replacing uses only the new file, so importing the same history twice won’t double your counts. Removing it leaves playlist versions intact.
+- Open **Personalize → Last.fm import** again to replace or remove the import. Replacing uses only the new file, so importing the same history twice won’t double your counts. Removing it leaves playlist versions intact.
 
 ## Themes
 
@@ -93,7 +104,7 @@ For example, use `#sonique-extension::part(track):hover { background: var(--spic
 
 A small local nearest-neighbor classifier compares your prompt to hand-written English examples using word and character features. It recognizes 11 broad moods and activities. Keywords still work for names, titles and categories. The classifier sees only your prompt. Spotify's [developer policy](https://developer.spotify.com/policy) restricts ingesting Spotify content into AI models.
 
-Separate matching rules check the available Spotify metadata and Liked Songs filters, shared artists and related artists. A song outside Liked Songs can inherit suggested categories from its artist and related artists in your likes. Optional Last.fm counts affect these rankings separately from the prompt classifier. The extension does not analyze audio or look for new songs outside your sources, except for the seed you explicitly choose. It uses up to 5,000 likes, available recent plays and up to 30 suggestions by default. Ask for up to 99 tracks in your prompt. A selected seed can be included even when it isn't in the chosen source.
+Separate matching rules check the available Spotify metadata and Liked Songs filters, shared artists and related artists. A song outside Liked Songs can inherit suggested categories from its artist and related artists in your likes. Local listening and optional Last.fm counts affect these rankings separately from the prompt classifier. The extension does not analyze audio or look for new songs outside your sources, except for the seed you explicitly choose. It uses up to 5,000 likes, available recent plays and up to 30 suggestions by default. Ask for up to 99 tracks in your prompt. A selected seed can be included even when it isn't in the chosen source.
 
 ## Playlist history
 

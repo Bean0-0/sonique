@@ -163,7 +163,7 @@
       results.push({
         ...t,
         score,
-        reason: signal ? "Last.fm \xB7 " + signal.reason : reason,
+        reason: signal?.source ? signal.source + " \xB7 " + signal.reason : signal?.reason || reason,
         category: category || shared || tags[0] || "Other"
       });
     }
@@ -290,13 +290,14 @@
       const favorite = plays ? Math.min(4, Math.log2(1 + plays)) : artistPlays >= 3 ? 1 : 0;
       if (!favorite && !together) return;
       return {
+        source: "Last.fm",
         together,
         score: favorite + (together ? 5 : 0),
         reason: together ? "Played together" : plays ? plays.toLocaleString() + " play" + (plays === 1 ? "" : "s") : "Frequent artist"
       };
     };
   }
-  async function profileStore(user, value) {
+  async function profileStore(user, value, key = "profile") {
     const request = indexedDB.open("sonique-lastfm-" + user, 1);
     return new Promise((resolve, reject) => {
       request.onupgradeneeded = () => request.result.createObjectStore("stats");
@@ -306,117 +307,13 @@
         const read = value === void 0;
         const tx = db.transaction("stats", read ? "readonly" : "readwrite");
         const store = tx.objectStore("stats");
-        const op = read ? store.get("profile") : value ? store.put(value, "profile") : store.delete("profile");
+        const op = read ? store.get(key) : value ? store.put(value, key) : store.delete(key);
         tx.oncomplete = () => resolve(op.result);
         tx.onabort = () => reject(tx.error);
         db.close();
       };
     });
   }
-
-  // src/markup.js
-  var logo = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 8v8M18 8c0 6-12 3-12 8"/></svg>';
-  var closeIcon = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 2 12 12M14 2 2 14"/></svg>';
-  var esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
-  var option = (value, label, current) => '<option value="' + esc(value) + '" ' + (value === current ? "selected" : "") + ">" + esc(label) + "</option>";
-  var stamp = (t) => new Date(t).toLocaleString(void 0, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit"
-  });
-  var art = (t) => /^https:\/\/(?:i|image-cdn)\.scdn\.co\//.test(t.image) ? '<img alt="" class="art" loading="lazy" src="' + esc(t.image) + '">' : '<span class="art">\u266A</span>';
-  var title = (t) => '<span class="grow"><b class="cut">' + esc(t.name) + '</b><small class="cut">' + esc(t.artists.join(", ")) + "</small></span>";
-
-  // src/lastfm.js
-  var maxSize = 32 * 1024 * 1024;
-  async function lastfmSettings(root, user) {
-    let profile;
-    try {
-      profile = await profileStore(user);
-    } catch {
-    }
-    const settings = {
-      rank: rankScrobbles(profile),
-      get label() {
-        return profile ? "Last.fm \u2713" : "Last.fm";
-      },
-      open(refresh) {
-        const dialog = document.createElement("dialog");
-        dialog.className = "lastfm";
-        dialog.setAttribute("aria-labelledby", "lastfm-heading");
-        dialog.innerHTML = `<header class="row"><h2 id="lastfm-heading">Last.fm listening history</h2>
-        <button class="ghost" aria-label="Close Last.fm">${closeIcon}</button></header>
-        <section>
-        ${profile ? `<strong>${profile.count.toLocaleString()} scrobbles imported</strong>` : ""}
-        <p>Boost songs you replay and artists you listen to together. Only play counts and artist pair counts stay on this device, under your Spotify account.</p>
-        <label for="scrobbles">Choose a CSV or JSON file</label>
-        <input type="file" id="scrobbles" accept=".csv,.json">
-        <small>Up to 32 MB. Use Artist and Track columns, with an optional Date, or Last.fm recenttracks JSON.</small>
-        <label for="paste">Or paste your scrobbles</label>
-        <textarea id="paste" rows="3" spellcheck="false" placeholder="Artist,Track,Date"></textarea>
-        <div class="error" role="alert"></div>
-        </section><footer>
-        <button class="link" data-remove ${profile ? "" : "hidden"}>Remove history</button>
-        <button class="primary" data-import>${profile ? "Replace history" : "Import history"}</button>
-        </footer>`;
-        root.append(dialog);
-        const q = (selector) => dialog.querySelector(selector);
-        const file = q("input"), paste = q("textarea");
-        file.onchange = () => {
-          if (file.files.length) paste.value = "";
-        };
-        paste.oninput = () => {
-          if (paste.value) file.value = "";
-        };
-        q(".ghost").onclick = () => dialog.close();
-        dialog.onclose = () => dialog.remove();
-        dialog.oncancel = (event) => {
-          if (dialog.inert) event.preventDefault();
-        };
-        async function update(remove) {
-          dialog.inert = true;
-          const error = q("[role=alert]");
-          error.textContent = "";
-          let next = null;
-          if (!remove) {
-            try {
-              const source = file.files[0];
-              if ((source?.size ?? paste.value.length) > maxSize)
-                throw Error("Please use an export under 32 MB.");
-              const text = source ? await source.text() : paste.value;
-              if (!text.trim())
-                throw Error("Choose a file or paste your listening history.");
-              next = parseScrobbles(text);
-            } catch (e) {
-              dialog.inert = false;
-              error.textContent = e instanceof SyntaxError ? "Couldn\u2019t read the JSON. Check your export." : e.message;
-              return;
-            }
-          }
-          try {
-            await profileStore(user, next);
-          } catch {
-            dialog.inert = false;
-            error.textContent = "Couldn\u2019t update Last.fm data. Check Spotify\u2019s local storage.";
-            return;
-          }
-          profile = next;
-          settings.rank = rankScrobbles(profile);
-          dialog.close();
-          refresh();
-        }
-        q("[data-import]").onclick = () => update(false);
-        q("[data-remove]").onclick = () => update(true);
-        dialog.showModal();
-      }
-    };
-    return settings;
-  }
-
-  // src/ui.css
-  var ui_default = '/* Inherit the client font and live theme tokens across the shadow boundary. */\n:host {\n  font-family: inherit;\n}\n* {\n  box-sizing: border-box;\n}\ndialog {\n  --surface: var(--spice-main, var(--background-base, #121212));\n  --text: var(--spice-text, var(--text-base, #fff));\n  --sub: var(--spice-subtext, var(--text-subdued, #b3b3b3));\n  --accent: var(--spice-button, var(--essential-bright-accent, #1ed760));\n  --shadow: var(--spice-shadow, #000);\n  --panel: var(\n    --spice-main-elevated,\n    var(--background-elevated-base, var(--spice-card, var(--surface)))\n  );\n  --hover: var(\n    --spice-highlight-elevated,\n    var(--background-elevated-highlight, var(--panel))\n  );\n  --line: color-mix(in srgb, var(--text) 12%, transparent);\n  --chip: color-mix(in srgb, var(--text) 9%, transparent);\n  --radius: var(--encore-corner-radius-base, 4px);\n  --round: var(--encore-border-radius-rounded, 9999px);\n  width: min(940px, 96vw);\n  height: min(720px, 94vh);\n  max-width: none;\n  max-height: none;\n  padding: 0;\n  border: 0;\n  border-radius: var(--encore-corner-radius-larger-2, 8px);\n  background: var(--surface);\n  color: var(--text);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--shadow) 45%, transparent);\n  overflow: hidden;\n  font-family: inherit;\n  font-size: 0.875rem;\n  line-height: 1.4;\n  text-align: start;\n  -webkit-app-region: no-drag;\n}\ndialog[open] {\n  display: flex;\n  flex-direction: column;\n}\ndialog::backdrop {\n  background: rgba(var(--spice-rgb-shadow, 0, 0, 0), 0.7);\n}\nheader,\nfooter,\n.row,\nnav,\n.title,\n.tabs,\n.fill {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\nheader,\nfooter {\n  flex-shrink: 0;\n  padding: 16px 24px;\n}\nheader {\n  border-bottom: 1px solid var(--line);\n}\nfooter {\n  border-top: 1px solid var(--line);\n  justify-content: space-between;\n}\nfooter .grow {\n  overflow-wrap: anywhere;\n  max-height: 70px;\n  overflow: auto;\n}\nh1,\nh2,\np {\n  margin: 0;\n}\nh1,\nh2 {\n  font-size: 1.375rem;\n  line-height: 1.25;\n  letter-spacing: -0.03em;\n}\n.logo {\n  display: flex;\n  color: var(--accent);\n}\nnav {\n  margin-inline: 20px auto;\n}\nbutton,\ninput,\nselect {\n  font: inherit;\n  color: inherit;\n  border: none;\n  margin: 0;\n}\nbutton,\nselect,\ninput[type="checkbox"] {\n  cursor: pointer;\n}\nbutton {\n  font-weight: 700;\n  background: transparent;\n  padding: 8px 16px;\n  border-radius: var(--round);\n  box-shadow: inset 0 0 0 1px var(--sub);\n}\nbutton:enabled:hover {\n  box-shadow: inset 0 0 0 1px var(--text);\n}\nbutton:disabled,\ninput:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--text);\n  outline-offset: 2px;\n}\nbutton.primary {\n  --fill: var(--accent);\n  padding: 12px 24px;\n  background: var(--fill);\n  color: #000;\n  color: contrast-color(var(--fill));\n  box-shadow: none;\n}\nbutton.primary:enabled:hover {\n  --fill: var(--spice-button-active, var(--accent));\n  transform: scale(1.03);\n  box-shadow: none;\n}\nnav button,\n.tabs button,\n.badge {\n  font-weight: 400;\n  background: var(--chip);\n  box-shadow: none;\n  padding: 6px 12px;\n  overflow-wrap: anywhere;\n}\n:is(nav, .tabs, .fill) button:enabled:hover,\n.ghost:enabled:hover {\n  background: color-mix(in srgb, var(--text) 16%, transparent);\n  box-shadow: none;\n  color: var(--text);\n}\n:is(nav, .tabs, .fill) button[aria-pressed="true"],\n:is(nav, .tabs, .fill) button[aria-pressed="true"]:hover {\n  background: var(--text);\n  color: var(--surface);\n}\n.tabs,\n.fill {\n  flex-wrap: wrap;\n}\n.tabs button,\n.badge {\n  padding: 6px 11px;\n  font-size: 0.8125rem;\n}\n.ghost,\n.link,\n.commit,\n.track {\n  box-shadow: none;\n}\n.ghost {\n  display: grid;\n  place-items: center;\n  flex: 0 0 32px;\n  height: 32px;\n  padding: 0;\n  color: var(--sub);\n}\n.link,\n.link:enabled:hover {\n  color: var(--sub);\n  font-size: 0.8125rem;\n  padding: 4px;\n  box-shadow: none;\n  white-space: nowrap;\n}\n.link:enabled:hover {\n  color: var(--text);\n  text-decoration: underline;\n}\nmain {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: 320px minmax(0, 1fr);\n}\naside,\narticle,\nsection {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 8px;\n}\naside,\narticle,\n.tracks {\n  overflow: auto;\n  min-height: 0;\n  scrollbar-width: thin;\n  scrollbar-color: color-mix(in srgb, var(--sub) 45%, transparent) transparent;\n}\naside,\narticle {\n  padding: 20px 24px;\n}\naside {\n  gap: 12px;\n  padding-block: 16px;\n  background: var(--spice-sidebar, var(--surface));\n  border-inline-end: 1px solid var(--line);\n}\narticle {\n  padding-bottom: 12px;\n}\naside section {\n  gap: 6px;\n}\n.fill:empty,\n#intent:empty {\n  display: none;\n}\nsection > label {\n  font-weight: 700;\n}\ninput:not([type="checkbox"]),\nselect {\n  width: 100%;\n  min-width: 0;\n  padding: 9px 12px;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  text-overflow: ellipsis;\n}\nselect:hover,\ninput:not([type="checkbox"]):enabled:hover {\n  border-color: var(--sub);\n}\noption {\n  background: var(--panel);\n  color: var(--text);\n}\ninput::placeholder {\n  color: var(--sub);\n}\ninput[type="checkbox"] {\n  appearance: none;\n  flex-shrink: 0;\n  display: grid;\n  place-items: center;\n  width: 18px;\n  height: 18px;\n  border-radius: var(--round);\n  border: 1.5px solid var(--sub);\n}\ninput[type="checkbox"]:checked {\n  background: var(--accent);\n  border-color: var(--accent);\n  color: #000;\n  color: contrast-color(var(--accent));\n}\n.track input:checked::after {\n  content: "";\n  width: 8px;\n  height: 4px;\n  border: solid currentColor;\n  border-width: 0 0 2px 2px;\n  transform: translateY(-1px) rotate(-45deg);\n}\n#track:not(:checked) {\n  background: var(--sub);\n}\n#track {\n  width: 32px;\n  justify-items: start;\n  padding: 0 2px;\n  border: none;\n}\n#track::after {\n  content: "";\n  background: var(--surface);\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n}\n#track:checked {\n  justify-items: end;\n}\n#track:checked::after {\n  background: currentColor;\n}\nsmall,\n.sub,\n.empty,\n.eyebrow,\n.reason {\n  font-size: 0.8125rem;\n  color: var(--sub);\n}\nsmall {\n  display: block;\n}\n.grow {\n  min-width: 0;\n  flex: 1;\n}\n.cut {\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  display: block;\n}\n.row,\n.title {\n  justify-content: space-between;\n}\n.art {\n  display: grid;\n  place-items: center;\n  height: 40px;\n  width: 40px;\n  flex-shrink: 0;\n  background: var(--panel);\n  border-radius: var(--radius);\n  color: var(--sub);\n  object-fit: cover;\n}\n.track,\n.seed {\n  gap: 12px;\n}\n.track,\n.commit {\n  display: flex;\n  width: 100%;\n  text-align: start;\n  padding: 8px;\n  font-weight: 400;\n  border-radius: var(--radius);\n  cursor: pointer;\n}\n.track:hover,\n.track:enabled:hover,\n.commit:enabled:hover {\n  background: var(--hover);\n  box-shadow: none;\n}\n.track label {\n  cursor: pointer;\n  gap: 12px;\n}\n.track b,\n.seed b {\n  font-size: 0.9375rem;\n  font-weight: 400;\n}\n.reason {\n  max-width: 34%;\n  text-align: end;\n}\n.tracks {\n  flex: 1;\n  padding-inline: 4px;\n  margin-inline: -12px;\n}\n.group {\n  position: sticky;\n  top: 0;\n  padding: 6px 4px 6px 8px;\n  background: var(--surface);\n  border-bottom: 1px solid var(--line);\n  z-index: 1;\n  font-weight: 700;\n}\n.group span {\n  color: var(--sub);\n  font-weight: 400;\n  margin-inline-start: 6px;\n}\n.title select {\n  width: auto;\n  max-width: 48%;\n  font-size: 0.8125rem;\n  padding: 6px;\n  background: transparent;\n  border-color: transparent;\n  color: var(--sub);\n}\n.title select:hover {\n  color: var(--text);\n  background: var(--panel);\n}\n.empty {\n  margin: auto;\n  text-align: center;\n  max-width: 310px;\n  line-height: 1.7;\n  padding: 30px 0;\n  font-size: 0.875rem;\n}\n.commit {\n  position: relative;\n  flex-direction: column;\n  padding: 10px 10px 10px 28px;\n}\n.commit > * {\n  max-width: 100%;\n}\n.commit::before,\n.commit::after {\n  content: "";\n  position: absolute;\n}\n.commit::before {\n  top: 16px;\n  left: 9px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--sub);\n}\n.commit:not(:last-child)::after {\n  top: 26px;\n  left: 12px;\n  height: calc(100% - 12px);\n  width: 2px;\n  background: var(--line);\n}\n.commit[aria-pressed="true"] {\n  background: var(--chip);\n  font-weight: 700;\n}\n.commit[aria-pressed="true"]::before {\n  background: var(--accent);\n}\n.commit small {\n  font-weight: 400;\n}\n.add {\n  color: color-mix(in srgb, var(--accent) 65%, var(--text));\n}\n.remove,\n.error {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification-error, var(--text-negative, red)) 56%,\n    var(--text)\n  );\n}\n.move {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification, var(--text-announcement, var(--sub))) 50%,\n    var(--text)\n  );\n}\ndialog:has(.confirm) {\n  width: min(524px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n}\nmain:has(.confirm) {\n  flex: auto;\n  display: block;\n  overflow: auto;\n}\nfooter:has(.status:empty):has(#actions:empty) {\n  display: none;\n}\n.confirm {\n  margin: auto;\n  max-width: 450px;\n  gap: 16px;\n  padding: 24px;\n  text-align: center;\n  overflow: auto;\n}\n.confirm p {\n  color: var(--sub);\n  overflow-wrap: anywhere;\n}\n.confirm .row {\n  justify-content: center;\n  flex-wrap: wrap;\n}\n@media (max-width: 740px) {\n  main {\n    display: block;\n    overflow: auto;\n  }\n  aside,\n  article {\n    overflow: visible;\n    padding: 16px;\n  }\n  aside {\n    gap: 12px;\n    border: none;\n  }\n  article {\n    min-height: 200px;\n  }\n  header,\n  footer {\n    padding: 12px 16px;\n  }\n  nav {\n    margin-inline-start: auto;\n  }\n  .tracks {\n    overflow: visible;\n  }\n  footer {\n    font-size: 0.8125rem;\n    flex-wrap: wrap;\n  }\n  #actions .row {\n    flex-wrap: wrap;\n  }\n}\n@media (max-width: 450px) {\n  .logo,\n  .reason {\n    display: none;\n  }\n  h1,\n  h2 {\n    font-size: 1.125rem;\n  }\n  nav button {\n    padding-inline: 9px;\n  }\n  footer .grow {\n    flex-basis: 100%;\n  }\n}\n@media (forced-colors: active) {\n  input[type="checkbox"],\n  #track {\n    appearance: auto;\n    background: none;\n    width: 18px;\n  }\n  input[type="checkbox"]::after,\n  #track::after {\n    display: none;\n  }\n}\n\n.lastfm {\n  width: min(460px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n  overflow: auto;\n}\n.lastfm section {\n  padding: 20px 24px;\n}\n.lastfm label {\n  margin-top: 8px;\n}\n.lastfm input::file-selector-button {\n  background: var(--chip);\n  border: none;\n  border-radius: var(--round);\n  color: var(--text);\n  font: inherit;\n  font-weight: 700;\n  padding: 6px 12px;\n  margin-inline-end: 12px;\n  cursor: pointer;\n}\n.lastfm input::file-selector-button:hover {\n  background: var(--hover);\n}\n.lastfm textarea {\n  resize: vertical;\n  font: inherit;\n  color: inherit;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  padding: 9px 12px;\n}\n.lastfm .primary {\n  margin-inline-start: auto;\n}\n';
 
   // src/history.js
   var equalOrder = (a, b) => a.length === b.length && a.every((t, i) => t.uri === b[i].uri);
@@ -670,6 +567,310 @@
     };
   }
 
+  // src/listening.js
+  function observePlayer(player, previewing, record) {
+    let current;
+    return (now = Date.now()) => {
+      const item = player.data?.item;
+      const position = isTrack(item?.uri) && !previewing() ? player.getProgress?.() : null;
+      if (!Number.isFinite(position)) {
+        current = null;
+        return;
+      }
+      const id = player.data.playbackId;
+      const playing = player.isPlaying?.();
+      if (!current || current.uri !== item.uri || current.id !== id) {
+        if (current && current.uri !== item.uri && !current.done && current.fromStart && current.playing && playing && now - current.time < 3500 && current.heard >= 2e3 && current.position < 15e3 && current.duration > 3e4)
+          record({ uri: current.uri, skip: true, time: now });
+        current = {
+          uri: item.uri,
+          id,
+          heard: 0,
+          duration: player.getDuration?.(),
+          fromStart: position <= 2500
+        };
+      } else {
+        const delta = position - current.position, elapsed = now - current.time;
+        if (delta < 0 || delta > elapsed + 750 || elapsed >= 3500)
+          current.fromStart = false;
+        if (playing && current.playing && elapsed > 0 && elapsed < 3500 && delta > 0 && delta <= elapsed + 750)
+          current.heard += Math.min(delta, elapsed);
+        const threshold = current.duration > 0 ? Math.min(current.duration / 2, 3e4) : 3e4;
+        if (!current.done && current.heard >= threshold) {
+          current.done = true;
+          record({
+            uri: item.uri,
+            time: now,
+            artist: fold(item.artists?.[0]?.name ?? item.metadata?.artist_name)
+          });
+        }
+      }
+      Object.assign(current, { position, playing, time: now });
+    };
+  }
+  function listeningRank(events) {
+    const songs = /* @__PURE__ */ new Map(), pairs = /* @__PURE__ */ new Map();
+    let previous;
+    for (const event of events) {
+      const stats = songs.get(event.uri) || { plays: 0, skips: 0, last: 0 };
+      songs.set(event.uri, stats);
+      if (event.skip) {
+        stats.skips++;
+        continue;
+      }
+      stats.plays++;
+      stats.last = event.time;
+      if (event.artist && previous?.artist && previous.artist !== event.artist && event.time - previous.time <= 30 * 6e4) {
+        for (const [a, b] of [
+          [event.artist, previous.artist],
+          [previous.artist, event.artist]
+        ]) {
+          if (!pairs.has(a)) pairs.set(a, /* @__PURE__ */ new Map());
+          const others = pairs.get(a);
+          others.set(b, (others.get(b) || 0) + 1);
+        }
+      }
+      previous = event;
+    }
+    return (track2, anchors) => {
+      const { plays = 0, skips = 0, last = 0 } = songs.get(track2.uri) || {};
+      const together = track2.artists.some((name) => {
+        const others = pairs.get(fold(name));
+        if (others) {
+          for (const [artist, n] of others)
+            if (n >= 2 && anchors.has(artist)) return true;
+        }
+        return false;
+      });
+      const recent = track2.sources.includes("Recent plays") || last && Date.now() - last < 7 * 864e5;
+      const penalty = skips >= 2 ? Math.min(6, 2 * skips) : 0;
+      const score = Math.min(4, Math.log2(1 + plays)) + (recent ? 1 : 0) + (together ? 5 : 0) - penalty;
+      if (!score && !together) return;
+      return {
+        score,
+        together,
+        reason: score < 0 ? "Often skipped" : together ? "Played together" : plays > 1 ? plays + " local plays" : recent ? "Recently played" : "Played locally"
+      };
+    };
+  }
+  async function localListening(S, previewing) {
+    const user = S.Platform.username;
+    const store = (value) => profileStore(user, value, "listening");
+    let events = await store().catch(() => null);
+    let needsDeletion = false, timer, rank, queue = Promise.resolve();
+    function stop() {
+      clearInterval(timer);
+      events = rank = null;
+    }
+    function start2(history) {
+      events = history;
+      rank = listeningRank(events);
+      const sample = observePlayer(S.Player, previewing, (event) => {
+        events.push(event);
+        if (events.length > 1e3) events.shift();
+        rank = listeningRank(events);
+        const snapshot = events.slice();
+        queue = queue.then(() => store(snapshot)).catch(() => {
+          stop();
+          needsDeletion = true;
+          S.showNotification(
+            "Sonique stopped learning because local storage failed.",
+            true
+          );
+        });
+      });
+      timer = setInterval(() => {
+        if (user !== S.Platform.username) return stop();
+        sample();
+      }, 1e3);
+    }
+    if (events) start2(events);
+    return {
+      get enabled() {
+        return !!events;
+      },
+      get needsDeletion() {
+        return needsDeletion;
+      },
+      get count() {
+        return events?.length || 0;
+      },
+      get rank() {
+        return rank;
+      },
+      async toggle() {
+        if (events || needsDeletion) {
+          stop();
+          await queue;
+          needsDeletion = true;
+          await store(null);
+          needsDeletion = false;
+        } else {
+          await store([]);
+          start2([]);
+        }
+      }
+    };
+  }
+
+  // src/markup.js
+  var logo = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="6" cy="5" r="2.6"/><circle cx="6" cy="19" r="2.6"/><circle cx="18" cy="5" r="2.6"/><path d="M6 8v8M18 8c0 6-12 3-12 8"/></svg>';
+  var closeIcon = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m2 2 12 12M14 2 2 14"/></svg>';
+  var esc = (s) => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  var option = (value, label, current) => '<option value="' + esc(value) + '" ' + (value === current ? "selected" : "") + ">" + esc(label) + "</option>";
+  var stamp = (t) => new Date(t).toLocaleString(void 0, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit"
+  });
+  var art = (t) => /^https:\/\/(?:i|image-cdn)\.scdn\.co\//.test(t.image) ? '<img alt="" class="art" loading="lazy" src="' + esc(t.image) + '">' : '<span class="art">\u266A</span>';
+  var title = (t) => '<span class="grow"><b class="cut">' + esc(t.name) + '</b><small class="cut">' + esc(t.artists.join(", ")) + "</small></span>";
+
+  // src/lastfm.js
+  var maxSize = 32 * 1024 * 1024;
+  async function lastfmSettings(root, S, previewing) {
+    const user = S.Platform.username;
+    const local = await localListening(S, previewing);
+    let profile;
+    try {
+      const saved = await profileStore(user);
+      if (saved?.apiKey) await profileStore(user, null);
+      else profile = saved;
+    } catch {
+    }
+    let imported = rankScrobbles(profile);
+    const settings = {
+      rank(track2, anchors) {
+        const history = local.rank?.(track2, anchors);
+        const fm = imported?.(track2, anchors);
+        if (!history) return fm;
+        if (!fm) return history;
+        const score = Math.min(9, fm.score + history.score);
+        return {
+          score,
+          together: history.together || fm.together,
+          reason: history.score < 0 || history.score > fm.score ? history.reason : "Last.fm \xB7 " + fm.reason
+        };
+      },
+      get label() {
+        return local.enabled || profile ? "Personalize \u2713" : "Personalize";
+      },
+      open(refresh) {
+        const dialog = document.createElement("dialog");
+        dialog.className = "lastfm";
+        dialog.setAttribute("aria-labelledby", "lastfm-heading");
+        dialog.innerHTML = `<header class="row"><h2 id="lastfm-heading">Personalize suggestions</h2>
+        <button class="ghost" aria-label="Close personalization">${closeIcon}</button></header>
+        <section>
+        <div class="tabs"><button data-mode="local">Listening</button><button data-mode="file">Last.fm import</button></div>
+        <section data-live>
+        <strong>${local.enabled ? "Learning on this device \xB7 " + local.count + (local.count === 1 ? " event" : " events") : "Learn from Spotify playback"}</strong>
+        <p>Boost recent favorites and artists you play together. Repeated early skips lower a song\u2019s rank. Sonique previews don\u2019t count.</p>
+        <small>Off by default. While enabled, Sonique saves up to 1,000 plays and skips for this account on this device, including track IDs, artist names and times.</small>
+        </section>
+        <section data-file hidden>
+        ${profile ? `<strong>${profile.count.toLocaleString()} scrobbles imported</strong>` : ""}
+        <p>Boost songs you replay and artists you listen to together. Only play counts and artist pair counts stay on this device, under your Spotify account.</p>
+        <label for="scrobbles">Choose a CSV or JSON file</label>
+        <input type="file" id="scrobbles" accept=".csv,.json">
+        <small>Up to 32 MB. Use Artist and Track columns, with an optional Date, or Last.fm recenttracks JSON.</small>
+        <label for="paste">Or paste your scrobbles</label>
+        <textarea id="paste" rows="3" spellcheck="false" placeholder="Artist,Track,Date"></textarea>
+        </section>
+        <div class="error" role="alert"></div>
+        </section><footer>
+        <button class="primary" data-listen>${local.needsDeletion ? "Retry deleting activity" : local.enabled ? "Stop and delete activity" : "Enable local learning"}</button>
+        <button class="link" data-remove ${profile ? "" : "hidden"}>Remove history</button>
+        <button class="primary" data-import>${profile ? "Replace history" : "Import history"}</button>
+        </footer>`;
+        root.append(dialog);
+        const q = (selector) => dialog.querySelector(selector);
+        const file = q("input"), paste = q("textarea");
+        function tab(fileMode) {
+          q("[data-live]").hidden = fileMode;
+          q("[data-listen]").hidden = fileMode;
+          q("[data-file]").hidden = !fileMode;
+          q("[data-remove]").hidden = !fileMode || !profile;
+          q("[data-import]").hidden = !fileMode;
+          q("[data-mode=local]").setAttribute("aria-pressed", String(!fileMode));
+          q("[data-mode=file]").setAttribute("aria-pressed", String(fileMode));
+          q("[role=alert]").textContent = "";
+        }
+        q("[data-mode=file]").onclick = () => tab(true);
+        q("[data-mode=local]").onclick = () => tab(false);
+        tab(false);
+        q("[data-listen]").onclick = async () => {
+          dialog.inert = true;
+          try {
+            await local.toggle();
+          } catch {
+            dialog.inert = false;
+            if (local.needsDeletion) {
+              q("[data-live] strong").textContent = "Learning stopped for this session";
+              q("[data-listen]").textContent = "Retry deleting activity";
+            }
+            q("[role=alert]").textContent = local.needsDeletion ? "Couldn\u2019t clear stored activity. Retry before restarting Spotify." : "Couldn\u2019t enable learning. Check Spotify\u2019s local storage.";
+            return;
+          }
+          dialog.close();
+          refresh();
+        };
+        file.onchange = () => {
+          if (file.files.length) paste.value = "";
+        };
+        paste.oninput = () => {
+          if (paste.value) file.value = "";
+        };
+        q(".ghost").onclick = () => dialog.close();
+        dialog.onclose = () => dialog.remove();
+        dialog.oncancel = (event) => {
+          if (dialog.inert) event.preventDefault();
+        };
+        async function update(remove) {
+          dialog.inert = true;
+          const error = q("[role=alert]");
+          error.textContent = "";
+          let next = null;
+          if (!remove) {
+            try {
+              const source = file.files[0];
+              if ((source?.size ?? paste.value.length) > maxSize)
+                throw Error("Please use an export under 32 MB.");
+              const text = source ? await source.text() : paste.value;
+              if (!text.trim())
+                throw Error("Choose a file or paste your listening history.");
+              next = parseScrobbles(text);
+            } catch (e) {
+              dialog.inert = false;
+              error.textContent = e instanceof SyntaxError ? "Couldn\u2019t read the JSON. Check your export." : e.message;
+              return;
+            }
+          }
+          try {
+            await profileStore(user, next);
+          } catch {
+            dialog.inert = false;
+            error.textContent = "Couldn\u2019t update Last.fm data. Check Spotify\u2019s local storage.";
+            return;
+          }
+          profile = next;
+          imported = rankScrobbles(profile);
+          dialog.close();
+          refresh();
+        }
+        q("[data-import]").onclick = () => update(false);
+        q("[data-remove]").onclick = () => update(true);
+        dialog.showModal();
+      }
+    };
+    return settings;
+  }
+
+  // src/ui.css
+  var ui_default = '/* Inherit the client font and live theme tokens across the shadow boundary. */\n:host {\n  font-family: inherit;\n}\n* {\n  box-sizing: border-box;\n}\ndialog {\n  --surface: var(--spice-main, var(--background-base, #121212));\n  --text: var(--spice-text, var(--text-base, #fff));\n  --sub: var(--spice-subtext, var(--text-subdued, #b3b3b3));\n  --accent: var(--spice-button, var(--essential-bright-accent, #1ed760));\n  --shadow: var(--spice-shadow, #000);\n  --panel: var(\n    --spice-main-elevated,\n    var(--background-elevated-base, var(--spice-card, var(--surface)))\n  );\n  --hover: var(\n    --spice-highlight-elevated,\n    var(--background-elevated-highlight, var(--panel))\n  );\n  --line: color-mix(in srgb, var(--text) 12%, transparent);\n  --chip: color-mix(in srgb, var(--text) 9%, transparent);\n  --radius: var(--encore-corner-radius-base, 4px);\n  --round: var(--encore-border-radius-rounded, 9999px);\n  width: min(940px, 96vw);\n  height: min(720px, 94vh);\n  max-width: none;\n  max-height: none;\n  padding: 0;\n  border: 0;\n  border-radius: var(--encore-corner-radius-larger-2, 8px);\n  background: var(--surface);\n  color: var(--text);\n  box-shadow: 0 16px 48px color-mix(in srgb, var(--shadow) 45%, transparent);\n  overflow: hidden;\n  font-family: inherit;\n  font-size: 0.875rem;\n  line-height: 1.4;\n  text-align: start;\n  -webkit-app-region: no-drag;\n}\ndialog[open] {\n  display: flex;\n  flex-direction: column;\n}\ndialog::backdrop {\n  background: rgba(var(--spice-rgb-shadow, 0, 0, 0), 0.7);\n}\nheader,\nfooter,\n.row,\nnav,\n.title,\n.tabs,\n.fill {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\nheader,\nfooter {\n  flex-shrink: 0;\n  padding: 16px 24px;\n}\nheader {\n  border-bottom: 1px solid var(--line);\n}\nfooter {\n  border-top: 1px solid var(--line);\n  justify-content: space-between;\n}\nfooter .grow {\n  overflow-wrap: anywhere;\n  max-height: 70px;\n  overflow: auto;\n}\nh1,\nh2,\np {\n  margin: 0;\n}\nh1,\nh2 {\n  font-size: 1.375rem;\n  line-height: 1.25;\n  letter-spacing: -0.03em;\n}\n.logo {\n  display: flex;\n  color: var(--accent);\n}\nnav {\n  margin-inline: 20px auto;\n}\nbutton,\ninput,\nselect {\n  font: inherit;\n  color: inherit;\n  border: none;\n  margin: 0;\n}\nbutton,\nselect,\ninput[type="checkbox"] {\n  cursor: pointer;\n}\nbutton {\n  font-weight: 700;\n  background: transparent;\n  padding: 8px 16px;\n  border-radius: var(--round);\n  box-shadow: inset 0 0 0 1px var(--sub);\n}\nbutton:enabled:hover {\n  box-shadow: inset 0 0 0 1px var(--text);\n}\nbutton:disabled,\ninput:disabled {\n  opacity: 0.5;\n  cursor: default;\n}\n:focus-visible {\n  outline: 2px solid var(--text);\n  outline-offset: 2px;\n}\nbutton.primary {\n  --fill: var(--accent);\n  padding: 12px 24px;\n  background: var(--fill);\n  color: #000;\n  color: contrast-color(var(--fill));\n  box-shadow: none;\n}\nbutton.primary:enabled:hover {\n  --fill: var(--spice-button-active, var(--accent));\n  transform: scale(1.03);\n  box-shadow: none;\n}\nnav button,\n.tabs button,\n.badge {\n  font-weight: 400;\n  background: var(--chip);\n  box-shadow: none;\n  padding: 6px 12px;\n  overflow-wrap: anywhere;\n}\n:is(nav, .tabs, .fill) button:enabled:hover,\n.ghost:enabled:hover {\n  background: color-mix(in srgb, var(--text) 16%, transparent);\n  box-shadow: none;\n  color: var(--text);\n}\n:is(nav, .tabs, .fill) button[aria-pressed="true"],\n:is(nav, .tabs, .fill) button[aria-pressed="true"]:hover {\n  background: var(--text);\n  color: var(--surface);\n}\n.tabs,\n.fill {\n  flex-wrap: wrap;\n}\n.tabs button,\n.badge {\n  padding: 6px 11px;\n  font-size: 0.8125rem;\n}\n.ghost,\n.link,\n.commit,\n.track {\n  box-shadow: none;\n}\n.ghost {\n  display: grid;\n  place-items: center;\n  flex: 0 0 32px;\n  height: 32px;\n  padding: 0;\n  color: var(--sub);\n}\n.link,\n.link:enabled:hover {\n  color: var(--sub);\n  font-size: 0.8125rem;\n  padding: 4px;\n  box-shadow: none;\n  white-space: nowrap;\n}\n.link:enabled:hover {\n  color: var(--text);\n  text-decoration: underline;\n}\nmain {\n  flex: 1;\n  min-height: 0;\n  display: grid;\n  grid-template-columns: 320px minmax(0, 1fr);\n}\naside,\narticle,\nsection {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n  gap: 8px;\n}\naside,\narticle,\n.tracks {\n  overflow: auto;\n  min-height: 0;\n  scrollbar-width: thin;\n  scrollbar-color: color-mix(in srgb, var(--sub) 45%, transparent) transparent;\n}\naside,\narticle {\n  padding: 20px 24px;\n}\naside {\n  gap: 12px;\n  padding-block: 16px;\n  background: var(--spice-sidebar, var(--surface));\n  border-inline-end: 1px solid var(--line);\n}\narticle {\n  padding-bottom: 12px;\n}\naside section {\n  gap: 6px;\n}\n.fill:empty,\n#intent:empty {\n  display: none;\n}\nsection > label {\n  font-weight: 700;\n}\ninput:not([type="checkbox"]),\nselect {\n  width: 100%;\n  min-width: 0;\n  padding: 9px 12px;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  text-overflow: ellipsis;\n}\nselect:hover,\ninput:not([type="checkbox"]):enabled:hover {\n  border-color: var(--sub);\n}\noption {\n  background: var(--panel);\n  color: var(--text);\n}\ninput::placeholder {\n  color: var(--sub);\n}\ninput[type="checkbox"] {\n  appearance: none;\n  flex-shrink: 0;\n  display: grid;\n  place-items: center;\n  width: 18px;\n  height: 18px;\n  border-radius: var(--round);\n  border: 1.5px solid var(--sub);\n}\ninput[type="checkbox"]:checked {\n  background: var(--accent);\n  border-color: var(--accent);\n  color: #000;\n  color: contrast-color(var(--accent));\n}\n.track input:checked::after {\n  content: "";\n  width: 8px;\n  height: 4px;\n  border: solid currentColor;\n  border-width: 0 0 2px 2px;\n  transform: translateY(-1px) rotate(-45deg);\n}\n#track:not(:checked) {\n  background: var(--sub);\n}\n#track {\n  width: 32px;\n  justify-items: start;\n  padding: 0 2px;\n  border: none;\n}\n#track::after {\n  content: "";\n  background: var(--surface);\n  width: 14px;\n  height: 14px;\n  border-radius: 50%;\n}\n#track:checked {\n  justify-items: end;\n}\n#track:checked::after {\n  background: currentColor;\n}\nsmall,\n.sub,\n.empty,\n.eyebrow,\n.reason {\n  font-size: 0.8125rem;\n  color: var(--sub);\n}\nsmall {\n  display: block;\n}\n.grow {\n  min-width: 0;\n  flex: 1;\n}\n.cut {\n  white-space: nowrap;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  display: block;\n}\n.row,\n.title {\n  justify-content: space-between;\n}\n.art {\n  display: grid;\n  place-items: center;\n  height: 40px;\n  width: 40px;\n  flex-shrink: 0;\n  background: var(--panel);\n  border-radius: var(--radius);\n  color: var(--sub);\n  object-fit: cover;\n}\n.track,\n.seed {\n  gap: 12px;\n}\n.track,\n.commit {\n  display: flex;\n  width: 100%;\n  text-align: start;\n  padding: 8px;\n  font-weight: 400;\n  border-radius: var(--radius);\n  cursor: pointer;\n}\n.track:hover,\n.track:enabled:hover,\n.commit:enabled:hover {\n  background: var(--hover);\n  box-shadow: none;\n}\n.track label {\n  cursor: pointer;\n  gap: 12px;\n}\n.track b,\n.seed b {\n  font-size: 0.9375rem;\n  font-weight: 400;\n}\n.reason {\n  max-width: 34%;\n  text-align: end;\n}\n.tracks {\n  flex: 1;\n  padding-inline: 4px;\n  margin-inline: -12px;\n}\n.group {\n  position: sticky;\n  top: 0;\n  padding: 6px 4px 6px 8px;\n  background: var(--surface);\n  border-bottom: 1px solid var(--line);\n  z-index: 1;\n  font-weight: 700;\n}\n.group span {\n  color: var(--sub);\n  font-weight: 400;\n  margin-inline-start: 6px;\n}\n.title select {\n  width: auto;\n  max-width: 48%;\n  font-size: 0.8125rem;\n  padding: 6px;\n  background: transparent;\n  border-color: transparent;\n  color: var(--sub);\n}\n.title select:hover {\n  color: var(--text);\n  background: var(--panel);\n}\n.empty {\n  margin: auto;\n  text-align: center;\n  max-width: 310px;\n  line-height: 1.7;\n  padding: 30px 0;\n  font-size: 0.875rem;\n}\n.commit {\n  position: relative;\n  flex-direction: column;\n  padding: 10px 10px 10px 28px;\n}\n.commit > * {\n  max-width: 100%;\n}\n.commit::before,\n.commit::after {\n  content: "";\n  position: absolute;\n}\n.commit::before {\n  top: 16px;\n  left: 9px;\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--sub);\n}\n.commit:not(:last-child)::after {\n  top: 26px;\n  left: 12px;\n  height: calc(100% - 12px);\n  width: 2px;\n  background: var(--line);\n}\n.commit[aria-pressed="true"] {\n  background: var(--chip);\n  font-weight: 700;\n}\n.commit[aria-pressed="true"]::before {\n  background: var(--accent);\n}\n.commit small {\n  font-weight: 400;\n}\n.add {\n  color: color-mix(in srgb, var(--accent) 65%, var(--text));\n}\n.remove,\n.error {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification-error, var(--text-negative, red)) 56%,\n    var(--text)\n  );\n}\n.move {\n  color: color-mix(\n    in srgb,\n    var(--spice-notification, var(--text-announcement, var(--sub))) 50%,\n    var(--text)\n  );\n}\ndialog:has(.confirm) {\n  width: min(524px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n}\nmain:has(.confirm) {\n  flex: auto;\n  display: block;\n  overflow: auto;\n}\nfooter:has(.status:empty):has(#actions:empty) {\n  display: none;\n}\n.confirm {\n  margin: auto;\n  max-width: 450px;\n  gap: 16px;\n  padding: 24px;\n  text-align: center;\n  overflow: auto;\n}\n.confirm p {\n  color: var(--sub);\n  overflow-wrap: anywhere;\n}\n.confirm .row {\n  justify-content: center;\n  flex-wrap: wrap;\n}\n@media (max-width: 740px) {\n  main {\n    display: block;\n    overflow: auto;\n  }\n  aside,\n  article {\n    overflow: visible;\n    padding: 16px;\n  }\n  aside {\n    gap: 12px;\n    border: none;\n  }\n  article {\n    min-height: 200px;\n  }\n  header,\n  footer {\n    padding: 12px 16px;\n  }\n  nav {\n    margin-inline-start: auto;\n  }\n  .tracks {\n    overflow: visible;\n  }\n  footer {\n    font-size: 0.8125rem;\n    flex-wrap: wrap;\n  }\n  #actions .row {\n    flex-wrap: wrap;\n  }\n}\n@media (max-width: 450px) {\n  .logo,\n  .reason {\n    display: none;\n  }\n  h1,\n  h2 {\n    font-size: 1.125rem;\n  }\n  nav button {\n    padding-inline: 9px;\n  }\n  footer .grow {\n    flex-basis: 100%;\n  }\n}\n@media (forced-colors: active) {\n  input[type="checkbox"],\n  #track {\n    appearance: auto;\n    background: none;\n    width: 18px;\n  }\n  input[type="checkbox"]::after,\n  #track::after {\n    display: none;\n  }\n}\n\n.lastfm {\n  width: min(460px, 96vw);\n  height: fit-content;\n  max-height: 94vh;\n  overflow: auto;\n}\n.lastfm [hidden],\n.lastfm [role="alert"]:empty {\n  display: none;\n}\n.lastfm > section {\n  padding: 20px 24px;\n}\n.lastfm label {\n  margin-top: 8px;\n}\n.lastfm input::file-selector-button {\n  background: var(--chip);\n  border: none;\n  border-radius: var(--round);\n  color: var(--text);\n  font: inherit;\n  font-weight: 700;\n  padding: 6px 12px;\n  margin-inline-end: 12px;\n  cursor: pointer;\n}\n.lastfm input::file-selector-button:hover {\n  background: var(--hover);\n}\n.lastfm textarea {\n  resize: vertical;\n  font: inherit;\n  color: inherit;\n  background: var(--panel);\n  border: 1px solid var(--line);\n  border-radius: var(--radius);\n  padding: 9px 12px;\n}\n.lastfm .primary {\n  margin-inline-start: auto;\n}\n';
+
   // src/preview.css
   var preview_default = 'button.preview,\nbutton.preview:enabled:hover {\n  position: relative;\n  padding: 0;\n  flex: 0 0 40px;\n  width: 40px;\n  height: 40px;\n  box-shadow: none;\n  background: transparent;\n  border-radius: var(--radius);\n  overflow: hidden;\n}\nbutton.preview svg {\n  position: absolute;\n  inset: auto 2px 2px auto;\n  width: 19px;\n  height: 19px;\n  border-radius: 50%;\n  padding: 2px;\n  background: rgb(0 0 0 / 80%);\n  fill: white;\n}\n.preview:is(:hover, :focus-visible, [data-playing="true"]) svg {\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  padding: 8px;\n  background: rgb(0 0 0 / 60%);\n  border-radius: inherit;\n}\n.preview[data-playing="true"] .play,\n.preview:not([data-playing="true"]) .pause {\n  display: none;\n}\n.preview[data-playing="true"] svg {\n  fill: var(--accent);\n}\n.preview:disabled {\n  cursor: wait;\n}\n';
 
@@ -754,7 +955,7 @@
         return art(track2);
       return `<button type="button" class="preview" data-preview="${esc(track2.uri)}" data-name="${esc(track2.name)}">${art(track2)}<svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4v16l13-8z"/><path class="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button>`;
     }
-    return { attach, button, sync };
+    return { attach, button, sync, previewing: () => !!(pending || active) };
   }
 
   // src/playlist.css
@@ -1119,8 +1320,8 @@
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML = "<style>" + ui_default + '</style><dialog part="dialog" aria-label="Sonique playlist tools"></dialog>';
     document.body.append(host);
-    const lastfm = await lastfmSettings(root, S.Platform.username);
     const previews = createPreviews(S);
+    const lastfm = await lastfmSettings(root, S, previews.previewing);
     previews.attach(root);
     const $ = (s) => root.querySelector(s);
     const dialog = $("dialog");
